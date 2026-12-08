@@ -363,12 +363,12 @@ export const DW_ROUND_SHEETS = [
 // (DT90 / DRT90 / DC180 / DRC180; printed page 7, with the address banner) and "Conical Tees and Conical Crosses"
 // (DCT90 / DRCT90 / DCC180 / DRCC180; printed page 8, with the address banner) and "Laterals" (DL45 / DRL45 / DLC45 /
 // DRLC45; printed page 9, with the address banner) and "Straight Taps and Conical Taps" (DSST90 / DCT90 saddle / DST90 / DCT90
-// no saddle; printed page 11, with the address banner) and "Laterals Taps" (DLST45 / DLT45, printed "LT45", shown as DLT45 per Brent; printed page 12) and "Concentric and Eccentric Reducer" (DCR / DER; printed page 13, with the address banner), each with its own 3D model, kept as sent. More fitting sheets get added here the same way (public/sheets/double-wall-round-fittings-<n>.webp, listed
+// no saddle; printed page 11, with the address banner) and "Laterals Taps" (DLST45 / DLT45, printed "LT45", shown as DLT45 per Brent; printed page 12) and "Concentric and Eccentric Reducer" (DCR / DER; printed page 13, with the address banner) and "Pipe and Fitting Coupling, End Cap, and Start Collar" (DPC / DFC / DEC; printed page 14; no start collar is drawn), each with its own 3D model, kept as sent. More fitting sheets get added here the same way (public/sheets/double-wall-round-fittings-<n>.webp, listed
 // below, and one page each in the PDF). The PDF is the image on a letter page, pixels unchanged (lossless).
 export const DWF_ROUND_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Round-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Round-Fittings.pdf",
-  sizeLabel: "10.7 MB",
+  sizeLabel: "11.7 MB",
 };
 
 export const DWF_ROUND_SHEETS = [
@@ -443,6 +443,14 @@ export const DWF_ROUND_SHEETS = [
     w: 1101,
     h: 1429,
     alt: "Double Wall Round, Concentric and Eccentric Reducer. DCR, double wall concentric reducer: side view from the large end A down to the small end B, a 2 inch collar on each end and the reducer length R between. R by reduction A minus B: 1 to 4 inches, R 4; 5 to 8, R 8; 9 to 12, R 12; 13 to 16, R 16. DER, double wall eccentric reducer: the same 2 inch collars, flat along the bottom with the small end B offset down. R by reduction A minus B: 1 to 3 inches, R 6; otherwise R equals A minus B times 1.5. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 10,
+    title: "Pipe and Fitting Coupling, End Cap, and Start Collar",
+    src: `${base}sheets/double-wall-round-fittings-10.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Round, Pipe and Fitting Coupling, End Cap, and Start Collar (no start collar is drawn). DPC, pipe coupling, for pipe to pipe connections: side view of size A, an outer band over a longer inner piece, with a 2 inch dimension from the band's edge to the centre line. DFC, fitting coupling, for fitting to fitting connections: the same, with dashed centre lines. DEC, end cap: a thin disc in side view beside its round end view, both size A.",
   },
 ] as const;
 
