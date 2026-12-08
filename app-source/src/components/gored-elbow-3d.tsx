@@ -862,7 +862,7 @@ function buildMitered(d: number, mats: Mats, style: EndStyle, vanes: number, van
  * Grid surface (rows x cols vertices, row-major) with outward normals given; the triangles are wound to face along
  * those normals, whichever way the grid runs.
  */
-function gridGeo(pos: number[], nor: number[], uv: number[], rows: number, cols: number) {
+export function gridGeo(pos: number[], nor: number[], uv: number[], rows: number, cols: number) {
   const idx: number[] = [];
   for (let i = 0; i < rows - 1; i++) {
     for (let j = 0; j < cols - 1; j++) {

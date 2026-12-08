@@ -450,6 +450,7 @@ export function OvalFittingsPage({
 }
 
 const DoubleWallElbow3D = lazy(() => import("@/components/double-wall-elbow-3d"));
+const DoubleWallReducer3D = lazy(() => import("@/components/double-wall-reducer-3d"));
 
 /** Double wall round fitting models: one card per sheet so far (as the single wall list: gored, mitered, bullhead, tees, conical tees and laterals apart). */
 const DW_FITTINGS = [
@@ -501,6 +502,12 @@ const DW_FITTINGS = [
     text: "45° taps on pipe P · saddle (L = A × 1.414 + 3″) or no saddle (L = A × 1.414)",
     source: "Sheet 8 · Laterals Taps",
   },
+  {
+    id: "reducer",
+    name: "Reducers (DCR / DER)",
+    text: "Concentric and eccentric reducer · A to B · R by A − B · 2″ collars",
+    source: "Sheet 9 · Concentric and Eccentric Reducer",
+  },
 ] as const;
 
 /**
@@ -517,11 +524,13 @@ export function DoubleWallFittingsPage({
   dwLat,
   dwTap,
   dwLtap,
+  dwRed,
   onBack,
   onOpen3d,
   onClose3d,
 }: {
-  model3d: "elbow" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap" | null;
+  model3d: "elbow" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap" | "reducer" | null;
+  dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn };
   dwElbow: { type: DwElbowType; ins: DwIns; conn: DwElbowConn };
   dwMiter: { type: DwMiterType; ins: DwIns; conn: DwElbowConn };
   dwBull: { type: DwBullType; ins: DwIns; conn: DwElbowConn };
@@ -531,7 +540,7 @@ export function DoubleWallFittingsPage({
   dwTap: { type: DwTapType; ins: DwIns; conn: DwElbowConn };
   dwLtap: { type: DwLtapType; ins: DwIns; conn: DwElbowConn };
   onBack: () => void;
-  onOpen3d: (id: "elbow" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap") => void;
+  onOpen3d: (id: "elbow" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap" | "reducer") => void;
   onClose3d: () => void;
 }) {
   const open = model3d === "miter" ? dwMiter : model3d === "bullhead" ? dwBull : model3d === "tee" ? dwTee : model3d === "conical" ? dwCone : model3d === "lateral" ? dwLat : model3d === "tap" ? dwTap : model3d === "ltap" ? dwLtap : dwElbow;
@@ -564,7 +573,7 @@ export function DoubleWallFittingsPage({
           <li key={f.id} className="flex h-full flex-col gap-3 rounded-card border border-[#8e9bab]/60 bg-surface p-3 shadow-[0_2px_10px_rgb(0_28_64/0.12)]">
             <div className="flex items-start gap-3">
               <span className="grid size-20 shrink-0 place-items-center rounded-[0.65rem] bg-paper text-accent ring-1 ring-[#c5d0db]" aria-hidden="true">
-                <DuctElbowIcon className="h-12 w-auto" gores={f.id === "elbow"} miter={f.id === "miter"} tee={f.id === "bullhead"} cross={f.id === "tee" || f.id === "conical"} conical={f.id === "conical"} lateral={f.id === "lateral"} tap={f.id === "tap"} ltap={f.id === "ltap"} />
+                <DuctElbowIcon className="h-12 w-auto" gores={f.id === "elbow"} miter={f.id === "miter"} tee={f.id === "bullhead"} cross={f.id === "tee" || f.id === "conical"} conical={f.id === "conical"} lateral={f.id === "lateral"} tap={f.id === "tap"} ltap={f.id === "ltap"} red={f.id === "reducer"} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="line-clamp-2 font-display text-xl leading-tight text-accent">{f.name}</h2>
@@ -598,6 +607,9 @@ export function DoubleWallFittingsPage({
         <Suspense
           fallback={<div className="fixed inset-0 z-50 grid place-items-center bg-[#dfe5eb]/95 font-display text-lg text-accent">Loading 3D model…</div>}
         >
+          {model3d === "reducer" ? (
+            <DoubleWallReducer3D key="dwreducer" initialType={dwRed.type} initialIns={dwRed.ins} initialConn={dwRed.conn} onClose={onClose3d} />
+          ) : (
           <DoubleWallElbow3D
             key={`dw${model3d}`}
             family={model3d === "miter" ? "miter" : model3d === "bullhead" ? "bullhead" : model3d === "tee" ? "tee" : model3d === "conical" ? "conical" : model3d === "lateral" ? "lateral" : model3d === "tap" ? "tap" : model3d === "ltap" ? "ltap" : "gored"}
@@ -606,6 +618,7 @@ export function DoubleWallFittingsPage({
             initialConn={open.conn}
             onClose={onClose3d}
           />
+          )}
         </Suspense>
       )}
     </main>

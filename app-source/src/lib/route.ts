@@ -99,6 +99,9 @@ import { useEffect, useState } from "react";
  *                                             (DLST45, 1" insulation, slip joint; solid liner);
  *   "#/double-wall-fittings/round/3d/lateral-tap?type=dlt45&ins=3&conn=flange"   ... opened on that tap (dlst45 or
  *                                             dlt45; lt45 = dlt45), insulation and connection as the gored elbows
+ *   "#/double-wall-fittings/round/3d/reducer"   same, with the double wall reducers 3D model open on top (DCR, 1"
+ *                                             insulation, slip joint)
+ *   "#/double-wall-fittings/round/3d/reducer?type=der&ins=2&conn=flange"   ... opened on that reducer (dcr or der)
  *   "#/double-wall-fittings/oval"            Double Wall Fittings · Oval sheets (sheet 1, Concentric and Eccentric Reducer;
  *                                             View 3D Model -> the double wall oval model list)
  *   "#/double-wall-fittings/oval/3d"         list of double wall oval fitting 3D models
@@ -116,7 +119,7 @@ export type Route =
   | { page: "sw-oval"; model3d: boolean }
   | { page: "dw-round"; model3d: boolean; dwType: DwType; dwIns: DwIns; dwConn: DwConn }
   | { page: "dwf-round" }
-  | { page: "dwf-models"; model3d: "elbow" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap" | null; dwElbow: { type: DwElbowType; ins: DwIns; conn: DwElbowConn }; dwMiter: { type: DwMiterType; ins: DwIns; conn: DwElbowConn }; dwBull: { type: DwBullType; ins: DwIns; conn: DwElbowConn }; dwTee: { type: DwTeeType; ins: DwIns; conn: DwElbowConn }; dwCone: { type: DwConeType; ins: DwIns; conn: DwElbowConn }; dwLat: { type: DwLatType; ins: DwIns; conn: DwElbowConn }; dwTap: { type: DwTapType; ins: DwIns; conn: DwElbowConn }; dwLtap: { type: DwLtapType; ins: DwIns; conn: DwElbowConn } }
+  | { page: "dwf-models"; model3d: "elbow" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap" | "reducer" | null; dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn }; dwElbow: { type: DwElbowType; ins: DwIns; conn: DwElbowConn }; dwMiter: { type: DwMiterType; ins: DwIns; conn: DwElbowConn }; dwBull: { type: DwBullType; ins: DwIns; conn: DwElbowConn }; dwTee: { type: DwTeeType; ins: DwIns; conn: DwElbowConn }; dwCone: { type: DwConeType; ins: DwIns; conn: DwElbowConn }; dwLat: { type: DwLatType; ins: DwIns; conn: DwElbowConn }; dwTap: { type: DwTapType; ins: DwIns; conn: DwElbowConn }; dwLtap: { type: DwLtapType; ins: DwIns; conn: DwElbowConn } }
   | { page: "dwf-oval" }
   | { page: "dwfo-models"; model3d: "red" | null; dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn } }
   | { page: "swf-round" }
@@ -164,7 +167,7 @@ export type DwTapType = (typeof DW_TAP_TYPES)[number];
  */
 export const DW_LTAP_TYPES = ["dlst45", "dlt45"] as const;
 export type DwLtapType = (typeof DW_LTAP_TYPES)[number];
-/** Double wall oval reducers (Double Wall Fittings · Oval sheet 1): DCR concentric and DER eccentric (one model, picked in the viewer). */
+/** Double wall reducers, round (Double Wall Fittings · Round sheet 9) and oval (Double Wall Fittings · Oval sheet 1): DCR concentric and DER eccentric (one model, picked in the viewer). */
 export const DW_RED_TYPES = ["dcr", "der"] as const;
 export type DwRedType = (typeof DW_RED_TYPES)[number];
 /** Double wall elbow end: slip joint (inner first, then outer; default), flange, or none (the elbow alone). */
@@ -262,6 +265,12 @@ export const DW_CONE_3D_HASH = "#/double-wall-fittings/round/3d/conical";
 export const DW_LAT_3D_HASH = "#/double-wall-fittings/round/3d/lateral";
 export const DW_TAP_3D_HASH = "#/double-wall-fittings/round/3d/tap";
 export const DW_LTAP_3D_HASH = "#/double-wall-fittings/round/3d/lateral-tap";
+export const DW_RED_3D_HASH = "#/double-wall-fittings/round/3d/reducer";
+/** Deep link to the double wall round reducer model (defaults left out: DCR, 1" insulation, slip joint). */
+export const dwRedHash = (t: DwRedType = "dcr", ins: DwIns = 1, conn: DwElbowConn = "slip") => {
+  const q = [t !== "dcr" ? `type=${t}` : "", ins !== 1 ? `ins=${ins}` : "", conn !== "slip" ? `conn=${conn}` : ""].filter(Boolean).join("&");
+  return q ? `${DW_RED_3D_HASH}?${q}` : DW_RED_3D_HASH;
+};
 export const DWF_OVAL_HASH = "#/double-wall-fittings/oval";
 export const DWF_OVAL_3D_HASH = "#/double-wall-fittings/oval/3d";
 export const DW_ORED_3D_HASH = "#/double-wall-fittings/oval/3d/reducer";
@@ -400,9 +409,9 @@ function parse(hash: string): Route {
     // Double wall fittings models: the gored elbows, the mitered elbows, the bullhead tees, the tees & crosses or
     // the conical tees & crosses or the laterals, type / insulation / connection from the query.
     const is = (base: string) => h === base || h.startsWith(`${base}?`);
-    const fam = is(DW_ELBOW_3D_HASH) ? "elbow" : is(DW_MITER_3D_HASH) ? "miter" : is(DW_BULL_3D_HASH) ? "bullhead" : is(DW_TEE_3D_HASH) ? "tee" : is(DW_CONE_3D_HASH) ? "conical" : is(DW_LAT_3D_HASH) ? "lateral" : is(DW_TAP_3D_HASH) ? "tap" : is(DW_LTAP_3D_HASH) ? "ltap" : null;
+    const fam = is(DW_ELBOW_3D_HASH) ? "elbow" : is(DW_MITER_3D_HASH) ? "miter" : is(DW_BULL_3D_HASH) ? "bullhead" : is(DW_TEE_3D_HASH) ? "tee" : is(DW_CONE_3D_HASH) ? "conical" : is(DW_LAT_3D_HASH) ? "lateral" : is(DW_TAP_3D_HASH) ? "tap" : is(DW_LTAP_3D_HASH) ? "ltap" : is(DW_RED_3D_HASH) ? "reducer" : null;
     if (fam) {
-      const q = new URLSearchParams(h.slice((fam === "elbow" ? DW_ELBOW_3D_HASH : fam === "miter" ? DW_MITER_3D_HASH : fam === "bullhead" ? DW_BULL_3D_HASH : fam === "tee" ? DW_TEE_3D_HASH : fam === "conical" ? DW_CONE_3D_HASH : fam === "lateral" ? DW_LAT_3D_HASH : fam === "tap" ? DW_TAP_3D_HASH : DW_LTAP_3D_HASH).length + 1));
+      const q = new URLSearchParams(h.slice((fam === "elbow" ? DW_ELBOW_3D_HASH : fam === "miter" ? DW_MITER_3D_HASH : fam === "bullhead" ? DW_BULL_3D_HASH : fam === "tee" ? DW_TEE_3D_HASH : fam === "conical" ? DW_CONE_3D_HASH : fam === "lateral" ? DW_LAT_3D_HASH : fam === "tap" ? DW_TAP_3D_HASH : fam === "reducer" ? DW_RED_3D_HASH : DW_LTAP_3D_HASH).length + 1));
       const t = q.get("type")?.toLowerCase();
       const ins = DW_INS.find((x) => x === Number(q.get("ins")?.replace(/[^0-9]/g, ""))) ?? 1;
       const c = q.get("conn")?.toLowerCase();
@@ -410,6 +419,7 @@ function parse(hash: string): Route {
       return {
         page: "dwf-models",
         model3d: fam,
+        dwRed: { type: (fam === "reducer" && DW_RED_TYPES.find((x) => x === t)) || "dcr", ins, conn },
         dwElbow: { type: (fam === "elbow" && DW_ELBOW_TYPES.find((x) => x === t)) || "de90", ins, conn },
         dwMiter: { type: (fam === "miter" && DW_MITER_TYPES.find((x) => x === t)) || "dmev90", ins, conn },
         dwBull: { type: (fam === "bullhead" && DW_BULL_TYPES.find((x) => x === t)) || "dbt90", ins, conn },
@@ -431,7 +441,7 @@ function parse(hash: string): Route {
     const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
     return { page: "dwfo-models", model3d: "red", dwRed: { type: DW_RED_TYPES.find((x) => x === t) ?? "dcr", ins, conn } };
   }
-  if (h === DWF_ROUND_3D_HASH) return { page: "dwf-models", model3d: null, dwElbow: { type: "de90", ins: 1, conn: "slip" }, dwMiter: { type: "dmev90", ins: 1, conn: "slip" }, dwBull: { type: "dbt90", ins: 1, conn: "slip" }, dwTee: { type: "dt90", ins: 1, conn: "slip" }, dwCone: { type: "dct90", ins: 1, conn: "slip" }, dwLat: { type: "dl45", ins: 1, conn: "slip" }, dwTap: { type: "dsst90", ins: 1, conn: "slip" }, dwLtap: { type: "dlst45", ins: 1, conn: "slip" } };
+  if (h === DWF_ROUND_3D_HASH) return { page: "dwf-models", model3d: null, dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwElbow: { type: "de90", ins: 1, conn: "slip" }, dwMiter: { type: "dmev90", ins: 1, conn: "slip" }, dwBull: { type: "dbt90", ins: 1, conn: "slip" }, dwTee: { type: "dt90", ins: 1, conn: "slip" }, dwCone: { type: "dct90", ins: 1, conn: "slip" }, dwLat: { type: "dl45", ins: 1, conn: "slip" }, dwTap: { type: "dsst90", ins: 1, conn: "slip" }, dwLtap: { type: "dlst45", ins: 1, conn: "slip" } };
   if (h === DWF_ROUND_HASH) return { page: "dwf-round" };
   if (h === DW_ROUND_3D_HASH || h.startsWith(`${DW_ROUND_3D_HASH}?`)) {
     const q = new URLSearchParams(h.slice(DW_ROUND_3D_HASH.length + 1));

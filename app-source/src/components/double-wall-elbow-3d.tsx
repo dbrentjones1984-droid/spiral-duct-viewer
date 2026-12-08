@@ -360,7 +360,7 @@ export function defaultB(a: number): number {
 }
 const CONN_LABEL: Record<DwElbowConn, string> = { none: "None", slip: "Slip Joint", flange: "Flange" };
 const R_FACTOR = 1.5; // sheet 4: R = 1.5 x A
-const STICK_OUT = 2; // inner collar past the outer collar (Brent)
+export const STICK_OUT = 2; // inner collar past the outer collar (Brent)
 
 /** Play captions (0 = shown apart, before Play; then one per step; the last when assembled). * = assumed. */
 const STEPS: Record<Exclude<DwElbowConn, "none">, { title: string; text: string }[]> = {
@@ -419,7 +419,7 @@ type ElbowMats = {
  * collar -2..0 (plain / crimped) with the liner carried on through the outer collar, insulation face at x = -2.
  * Flange: both collars plain, x = -2..0, capped by the flange ring at the face (x = -FLANGE_T..0). A = liner size.
  */
-function buildEnd(f: THREE.Group, A: number, t: number, conn: DwElbowConn, m: ElbowMats) {
+export function buildEnd(f: THREE.Group, A: number, t: number, conn: DwElbowConn, m: Pick<ElbowMats, "outer" | "collar" | "insulCut" | "flange">) {
   const ri = A / 2;
   const ro = ri + t;
   const OD = A + 2 * t;
