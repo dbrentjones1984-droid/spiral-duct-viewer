@@ -7,7 +7,7 @@
      older sdv- cache (never touches other apps on this github.io origin, e.g. the NWCC map). Precaching is best-effort per file, so one slow or failed download (e.g. the big catalogue PDF
      on cellular) never stops the service worker from installing.
    VERSION and PRECACHE are filled in at build time by the sw plugin in vite.config.ts (content hash of the build). */
-const VERSION = 'db6fcdb837';
+const VERSION = 'e61bfcbd80';
 const SHELL = 'sdv-shell-' + VERSION;
 const RUNTIME = 'sdv-runtime-' + VERSION;
 const PRECACHE = [
@@ -18,9 +18,10 @@ const PRECACHE = [
   "assets/barlow-condensed-latin-500-normal-HIEiP5Ov.woff",
   "assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff",
   "assets/barlow-condensed-latin-700-normal-Dmwat-ge.woff",
-  "assets/double-wall-elbow-3d-CBW7_U85.js",
-  "assets/double-wall-pipe-3d-V7t8524M.js",
-  "assets/gored-elbow-3d-CqGXPE43.js",
+  "assets/double-wall-elbow-3d-C71KY_8P.js",
+  "assets/double-wall-oval-reducer-3d-CsWv_ZAt.js",
+  "assets/double-wall-pipe-3d-Bq7SRA7r.js",
+  "assets/gored-elbow-3d-pmsORSLg.js",
   "assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2",
   "assets/ibm-plex-sans-latin-400-normal-CYLoc0-x.woff",
   "assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2",
@@ -28,14 +29,14 @@ const PRECACHE = [
   "assets/ibm-plex-sans-latin-600-normal-Cu4Hd6ag.woff",
   "assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2",
   "assets/index-BGlpFugp.css",
-  "assets/index-EaUx53fd.js",
-  "assets/model-subtitle-GK21L5Ud.js",
+  "assets/index-B_nUxQMr.js",
+  "assets/model-subtitle-BcNV5so7.js",
   "assets/montserrat-DKjwkbnP.woff2",
-  "assets/oval-elbow-3d-DdvPg-fX.js",
-  "assets/oval-pipe-3d-Cg4k_MR9.js",
+  "assets/oval-elbow-3d-DtfWlZth.js",
+  "assets/oval-pipe-3d-BRlWmPJC.js",
   "assets/roboto-Bmhl4ajw.woff2",
   "assets/roboto-italic-CwrsCj7S.woff2",
-  "assets/spiral-pipe-3d-DvyDL-fX.js",
+  "assets/spiral-pipe-3d-ICJqMOsY.js",
   "blueprint.png",
   "home/img/r_dw_lat.webp",
   "home/img/r_dw_round.webp",
@@ -57,6 +58,7 @@ const PRECACHE = [
   "logo.webp",
   "manifest.webmanifest",
   "og.jpg",
+  "sheets/double-wall-oval-fittings-1.webp",
   "sheets/double-wall-round-1.webp",
   "sheets/double-wall-round-2.webp",
   "sheets/double-wall-round-3.webp",
