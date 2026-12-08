@@ -8,10 +8,10 @@ import { DuctElbowIcon } from "@/components/duct-elbow-icon";
 import { SpiralDuctIcon } from "@/components/spiral-duct-icon";
 import { SheetPage } from "@/components/sheet-page";
 import { HomePage } from "@/home/home-page";
-import { DoubleWallFittingsPage, FittingsPage, OvalFittingsPage } from "@/components/fittings-page";
+import { DoubleWallFittingsPage, DoubleWallOvalFittingsPage, FittingsPage, OvalFittingsPage } from "@/components/fittings-page";
 import { HOME_BUTTONS, SHAPES, type HomeButtonId, type Shape } from "@/lib/catalog";
-import { CATALOG_HASH, goBack, goHomepage, navigate, SWF_BT90_3D_HASH, SWF_CAP_3D_HASH, SWF_CTEE_3D_HASH, SWF_DS90_3D_HASH, SWF_E90_3D_HASH, SWF_LAT_3D_HASH, SWF_LTAP_3D_HASH, SWF_ME90_3D_HASH, SWF_RED_3D_HASH, SWF_MODELS_HASH, SWF_ROUND_HASH, SWF_TAP_3D_HASH, SWF_TEE_3D_HASH, SW_OVAL_3D_HASH, SW_OVAL_HASH, SW_ROUND_3D_HASH, SW_ROUND_HASH, SWF_WYE_3D_HASH, SWF_OS_3D_HASH, SWF_HANGER_3D_HASH, SWF_GRILLE_3D_HASH, SWF_OVAL_HASH, SWFO_MODELS_HASH, DW_ROUND_HASH, dwRoundHash, DWF_ROUND_HASH, DWF_ROUND_3D_HASH, dwBullHash, dwElbowHash, dwMiterHash, dwConeHash, dwLatHash, dwLtapHash, dwTapHash, dwTeeHash, ovalElbowHash, ovalCteeHash, ovalLatHash, ovalLlteeHash, ovalRedHash, ovalWyeHash, ovalCapHash, ovalOsHash, ovalMiterHash, ovalTeeHash, useHashRoute } from "@/lib/route";
-import { DW_ROUND_DOC, DWF_ROUND_DOC, SW_OVAL_DOC, SW_ROUND_DOC, SWF_OVAL_DOC, SWF_ROUND_DOC } from "@/lib/sheets";
+import { CATALOG_HASH, goBack, goHomepage, navigate, SWF_BT90_3D_HASH, SWF_CAP_3D_HASH, SWF_CTEE_3D_HASH, SWF_DS90_3D_HASH, SWF_E90_3D_HASH, SWF_LAT_3D_HASH, SWF_LTAP_3D_HASH, SWF_ME90_3D_HASH, SWF_RED_3D_HASH, SWF_MODELS_HASH, SWF_ROUND_HASH, SWF_TAP_3D_HASH, SWF_TEE_3D_HASH, SW_OVAL_3D_HASH, SW_OVAL_HASH, SW_ROUND_3D_HASH, SW_ROUND_HASH, SWF_WYE_3D_HASH, SWF_OS_3D_HASH, SWF_HANGER_3D_HASH, SWF_GRILLE_3D_HASH, SWF_OVAL_HASH, SWFO_MODELS_HASH, DW_ROUND_HASH, dwRoundHash, DWF_ROUND_HASH, DWF_ROUND_3D_HASH, DWF_OVAL_HASH, DWF_OVAL_3D_HASH, dwOredHash, dwBullHash, dwElbowHash, dwMiterHash, dwConeHash, dwLatHash, dwLtapHash, dwTapHash, dwTeeHash, ovalElbowHash, ovalCteeHash, ovalLatHash, ovalLlteeHash, ovalRedHash, ovalWyeHash, ovalCapHash, ovalOsHash, ovalMiterHash, ovalTeeHash, useHashRoute } from "@/lib/route";
+import { DW_ROUND_DOC, DWF_OVAL_DOC, DWF_ROUND_DOC, SW_OVAL_DOC, SW_ROUND_DOC, SWF_OVAL_DOC, SWF_ROUND_DOC } from "@/lib/sheets";
 
 function SingleWallElbowIcon({ className }: { className?: string }) {
   return <DuctElbowIcon className={className} innerWall={false} />;
@@ -32,6 +32,7 @@ function pageFor(group: HomeButtonId, shape: Shape) {
   if (group === "single-fitting" && shape === "Oval") return SWF_OVAL_HASH;
   if (group === "double-duct" && shape === "Round") return DW_ROUND_HASH;
   if (group === "double-fitting" && shape === "Round") return DWF_ROUND_HASH;
+  if (group === "double-fitting" && shape === "Oval") return DWF_OVAL_HASH;
   return null;
 }
 
@@ -110,6 +111,30 @@ export default function App() {
         onBack={() => goBack(DWF_ROUND_HASH)}
         onOpen3d={(id) => navigate(id === "miter" ? dwMiterHash() : id === "bullhead" ? dwBullHash() : id === "tee" ? dwTeeHash() : id === "conical" ? dwConeHash() : id === "lateral" ? dwLatHash() : id === "tap" ? dwTapHash() : id === "ltap" ? dwLtapHash() : dwElbowHash())}
         onClose3d={() => goBack(DWF_ROUND_3D_HASH)}
+      />
+    );
+  }
+  if (route.page === "dwf-oval") {
+    // Double Wall Fittings · Oval: same sheet page as the other fittings; View 3D Model opens the list of models.
+    return (
+      <SheetPage
+        key="dwf-oval"
+        doc={DWF_OVAL_DOC}
+        model3d={false}
+        onBack={() => goBack(CATALOG_HASH)}
+        onOpen3d={() => navigate(DWF_OVAL_3D_HASH)}
+        onClose3d={() => {}}
+      />
+    );
+  }
+  if (route.page === "dwfo-models") {
+    return (
+      <DoubleWallOvalFittingsPage
+        model3d={route.model3d}
+        dwRed={route.dwRed}
+        onBack={() => goBack(DWF_OVAL_HASH)}
+        onOpen3d={() => navigate(dwOredHash())}
+        onClose3d={() => goBack(DWF_OVAL_3D_HASH)}
       />
     );
   }

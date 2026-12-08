@@ -438,6 +438,27 @@ export const DWF_ROUND_SHEETS = [
   },
 ] as const;
 
+// Double Wall Fittings · Oval: Brent's sheet "Concentric and Eccentric Reducer" (DCR / DER; printed page 11, with the
+// address banner), with its own 3D model, kept as sent. More oval fitting sheets get added here the same way
+// (public/sheets/double-wall-oval-fittings-<n>.webp, listed below, and one page each in the PDF). The PDF is the image on a
+// letter page, pixels unchanged (lossless).
+export const DWF_OVAL_PDF = {
+  href: `${base}docs/Spiral-Systems-Double-Wall-Oval-Fittings.pdf`,
+  fileName: "Spiral-Systems-Double-Wall-Oval-Fittings.pdf",
+  sizeLabel: "1.2 MB",
+};
+
+export const DWF_OVAL_SHEETS = [
+  {
+    n: 1,
+    title: "Concentric and Eccentric Reducer",
+    src: `${base}sheets/double-wall-oval-fittings-1.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Oval, Concentric and Eccentric Reducer. DCR, double wall concentric reducer: side view from the large end A by a down to the small end B by b, a 2 inch collar on each end and the reducer length R between; the end view shows the outer flat oval A by a and the inner dashed flat oval B by b. R by reduction A minus B: 1 to 4 inches, R 4; 5 to 8, R 8; 9 to 12, R 12; 13 to 16, R 16. DER, double wall eccentric reducer: the same 2 inch collars, flat along the bottom with the small end B by b offset down. R by reduction A minus B: 1 to 3 inches, R 6; otherwise R equals A minus B times 1.5. Outer shell in blue, inner liner dashed in red.",
+  },
+] as const;
+
 const sheetCount = (n: number) => (n === 1 ? "sheet 1" : `sheets 1-${n}`);
 
 /** What a sheet page shows: Round and Oval use the same page. */
@@ -495,6 +516,14 @@ export const DWF_ROUND_DOC: SheetDoc = {
   subtitle: `Fittings · ${sheetCount(DWF_ROUND_SHEETS.length)}`,
   sheets: DWF_ROUND_SHEETS,
   pdf: DWF_ROUND_PDF,
+  model: "fittings",
+};
+
+export const DWF_OVAL_DOC: SheetDoc = {
+  title: "DOUBLE WALL OVAL",
+  subtitle: `Fittings · ${sheetCount(DWF_OVAL_SHEETS.length)}`,
+  sheets: DWF_OVAL_SHEETS,
+  pdf: DWF_OVAL_PDF,
   model: "fittings",
 };
 
