@@ -52,8 +52,8 @@ import { OVAL_MAJORS, OVAL_SIZES, ovalMinorsFor, ovalSize } from "@/lib/oval-siz
  * Units are inches.
  */
 
-const TEX_LENGTH = 48;
-const COLLAR = 2;
+export const TEX_LENGTH = 48;
+export const COLLAR = 2;
 const DEG = Math.PI / 180;
 const SLIDE_MS = 2300;
 const SCREW_PAUSE_MS = 200;
@@ -62,8 +62,8 @@ const SCREW_TURNS = 4;
 const STRIP_PITCH = 5.6;
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 type PlayState = "idle" | "playing" | "paused" | "done";
-type EndStyle = "bead" | "crimp" | "plain";
-type Mats = { metal: THREE.Material; inside: THREE.Material; seam: THREE.Material };
+export type EndStyle = "bead" | "crimp" | "plain";
+export type Mats = { metal: THREE.Material; inside: THREE.Material; seam: THREE.Material };
 
 export const OVAL_ELBOWS: Record<OvalElbowType, { code: string; angle: number; pieces: number; name: string; short: string }> = {
   "90hb5": { code: "90HB5", angle: 90, pieces: 5, name: "90° 5-Piece Elbow", short: "90° · 5 pc" },
@@ -85,7 +85,7 @@ const DEFAULT_A = 25; // same size as the oval duct model
 const DEFAULT_MINOR = 16;
 
 /** Inches with halves and quarters as fractions (R = 1.5 x 25 = 37-1/2). */
-const inches = (x: number) => {
+export const inches = (x: number) => {
   const w = Math.floor(x + 1e-9);
   const f = Math.round((x - w) * 4);
   return f === 0 ? `${w}` : f === 2 ? `${w}½` : f === 1 ? `${w}¼` : `${w}¾`;
@@ -97,7 +97,7 @@ const degs = (x: number) => {
 };
 
 /** Flat-oval helpers at one size (same maths as oval-connections.ts, which is fixed at 25 x 16). Axis X, minor Y, major Z. */
-function ovalKit(A: number, minor: number) {
+export function ovalKit(A: number, minor: number) {
   const F = A - minor;
   const R0 = minor / 2;
   const eqD = (2 * F + Math.PI * minor) / Math.PI;
@@ -198,7 +198,7 @@ function ovalKit(A: number, minor: number) {
   };
   return { A, minor, F, R0, eqD, wall: Math.max(0.05, eqD * 0.006), point, perimeter, outline, shell, Loop, ring, rim };
 }
-type Kit = ReturnType<typeof ovalKit>;
+export type Kit = ReturnType<typeof ovalKit>;
 
 /** Spiral lock seam on the 12" oval duct piece. */
 class OvalHelix extends THREE.Curve<THREE.Vector3> {
@@ -216,10 +216,10 @@ class OvalHelix extends THREE.Curve<THREE.Vector3> {
     return target.set(x, y, z);
   }
 }
-const helix = (kit: Kit, rho: number, length: number, phase = 0) => new OvalHelix(kit, rho, length, phase);
+export const helix = (kit: Kit, rho: number, length: number, phase = 0) => new OvalHelix(kit, rho, length, phase);
 
 /** Short piece of oval spiral duct, same as the oval duct model, centred on x = 0 along X. */
-function buildOvalPipe(kit: Kit, { metal, inside, seam }: Mats, L = JOIN_LENGTH) {
+export function buildOvalPipe(kit: Kit, { metal, inside, seam }: Mats, L = JOIN_LENGTH) {
   const group = new THREE.Group();
   const R = kit.R0;
   const P = kit.perimeter(R);
@@ -314,8 +314,8 @@ class JointLoop extends THREE.Curve<THREE.Vector3> {
 }
 
 const BEAD_X = -1.55;
-const CRIMP_X = -1.3;
-const CRIMP_TAPER = 0.22;
+export const CRIMP_X = -1.3;
+export const CRIMP_TAPER = 0.22;
 
 /** Crimped end: same as the round elbows, stepped down to fit inside the oval duct and fluted to the cut edge. */
 function crimpRho(kit: Kit) {
@@ -336,7 +336,7 @@ function crimpRho(kit: Kit) {
 }
 
 /** One end's 2" collar (in its end frame, x = -2..0), its bead and the cut rim. */
-function buildCollar(kit: Kit, style: EndStyle, { metal, inside, seam }: Mats, bead: number, S: number) {
+export function buildCollar(kit: Kit, style: EndStyle, { metal, inside, seam }: Mats, bead: number, S: number) {
   const g = new THREE.Group();
   const r = kit.R0;
   const uv = 1 / TEX_LENGTH;
@@ -1018,7 +1018,7 @@ function teeReducerGeo(km: Kit, rm: number, ko: Kit, ro: number, x0: number, x1:
 }
 
 /** End frame at the open end p, +X out along `out`, local Z along the end's major axis (as endFrame). */
-function teeEndFrame(p: THREE.Vector3, out: THREE.Vector3, major: THREE.Vector3) {
+export function teeEndFrame(p: THREE.Vector3, out: THREE.Vector3, major: THREE.Vector3) {
   const y = new THREE.Vector3().crossVectors(major, out);
   const g = new THREE.Group();
   g.position.copy(p);
@@ -1211,7 +1211,7 @@ function redPoint(kit: Kit, rho: number, t: number): [number, number, number, nu
   return [rho, -F / 2 + ((s - 0.875) / 0.125) * (F / 2), 1, 0];
 }
 /** The reducer's transition: straight lines from the inlet oval (ki, end radius ri) at x0 to the outlet's (ko, ro) at x1, raised dy. */
-function redTransGeo(ki: Kit, ri: number, ko: Kit, ro: number, x0: number, x1: number, dy: number, S: number) {
+export function redTransGeo(ki: Kit, ri: number, ko: Kit, ro: number, x0: number, x1: number, dy: number, S: number) {
   const pos: number[] = [];
   const nor: number[] = [];
   const uv: number[] = [];
@@ -1264,7 +1264,7 @@ function buildOvalReducer(type: OvalRedType, inl: OvalSz, out: OvalSz, mats: Mat
   return { group, ends: [fr, fl], connKit: ko };
 }
 /** Outlet sizes for a reducer from main: B ≤ A and b ≤ α, not both equal; largest first. */
-const redOutsFor = (main: OvalSz) =>
+export const redOutsFor = (main: OvalSz) =>
   OVAL_SIZES.filter((s) => s.A <= main.A && s.a <= main.a && !(s.A === main.A && s.a === main.a))
     .map((s) => ({ A: s.A, a: s.a }))
     .sort((p, q) => q.A - p.A || q.a - p.a);
@@ -2010,8 +2010,8 @@ const CONNECTION_TEXT: Record<Exclude<Connection, "none">, { title: string; text
 
 type Model = { type: OvalElbowType; bend: OvalBend; A: number; minor: number; teeType: OvalAnyTee; redType: OvalRedType; wyeType: OvalWyeType; capType: OvalCapType; osType: OvalOsType; offset: number; W: number; H: number; out: OvalSz; top: OvalSz; bottom: OvalSz | null };
 export type OvalElbowKind = "gored" | "miter" | "tee" | "ctee" | "lltee" | "lat" | "red" | "wye" | "cap" | "os";
-const szKey = (s: OvalSz) => `${s.A}x${s.a}`;
-const szText = (s: OvalSz) => `${s.A}×${s.a}`;
+export const szKey = (s: OvalSz) => `${s.A}x${s.a}`;
+export const szText = (s: OvalSz) => `${s.A}×${s.a}`;
 /** Chart sizes up to max (both axes; the outlet's A strictly smaller), largest first. */
 const sizesWithin = (max: OvalSz, smallerA = false) =>
   OVAL_SIZES.filter((s) => (smallerA ? s.A < max.A : s.A <= max.A) && s.a <= max.a)
