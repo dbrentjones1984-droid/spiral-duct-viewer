@@ -16,7 +16,6 @@ import {
   drawWall,
   easeInOut,
   fiberTexture,
-  flatRing,
   SCREW_TURNS,
   segsFor,
   STEP_PAUSE_MS,
@@ -41,8 +40,9 @@ import { dwFittingGauge, STOCK_DIAMETERS } from "@/lib/sheets";
  *        shells), joining two double wall pipe ends (liner sticks out past the outer shell, as the DW pipe joint).
  *   DFC  inner sleeve 4" over the two fittings' inner collars (they stick out 2" past the outer collars), dimpled at
  *        its centre as the stop (the sheet's dashed centre lines), and the 2" outer band, dimpled too, over the joint.
- *   DEC  two parts: an outer ring that closes the insulation and outer shell (rolled rim, skirt into the shell), and
- *        the liner cap (disc A, rolled rim, 1" skirt into the liner end), on a pipe end with the liner 2" proud.
+ *   DEC  one plain end cap (Brent: "the end cap doesn't get a ring, it's just an end cap"): a disc over the whole end
+ *        with a skirt that slips over the outer shell, closing outer shell, insulation and liner. The sheet draws a thin
+ *        disc of size A and does not show how it seats, so the seat is assumed*.
  */
 
 type PlayState = "idle" | "playing" | "paused" | "done";
@@ -56,9 +56,8 @@ export const DW_CAP: Record<DwCapType, { code: string; name: string; short: stri
 const IN_LEN = 4; // inner coupling / sleeve (sheet: the inner piece, 1" past the outer band each side; assumed)
 const OUT_LEN = 2; // outer coupling / band (sheet 2")
 const LEN = 7; // see-through pipe / fitting body length shown
-const RING = 0.1; // end cap ring plate thickness
-const RING_SKIRT = 1;
-const CAP_SKIRT = 1;
+const DEC_OVER = 1; // end cap skirt: onto the outer shell past its end
+const DEC_GAP = 0.1; // end cap face just past the liner end
 
 const STEPS: Record<DwCapType, { title: string; text: string }[]> = {
   dpc: [
@@ -78,12 +77,10 @@ const STEPS: Record<DwCapType, { title: string; text: string }[]> = {
     { title: "Assembled", text: "Inner connects first, then the outer. * assumed: the band closes the middle of the 4″ between the outer collars." },
   ],
   dec: [
-    { title: "End Cap · inner + outer", text: "Shown apart on a pipe end: the liner sticks out 2″* past the outer shell. A ring* closes the insulation and outer shell; a cap closes the liner. Press Play." },
-    { title: "1 · Outer ring", text: "The ring slides over the liner end and its skirt goes inside the outer shell; the insulation is held back to make room*." },
-    { title: "2 · Screw the ring", text: "Screws go through the outer shell into the ring's skirt." },
-    { title: "3 · Liner cap", text: "The cap's skirt slips into the liner end and its disc closes it." },
-    { title: "4 · Screw the cap", text: "Screws go through the liner into the cap's skirt." },
-    { title: "Assembled", text: "Both layers closed: ring on the outer shell and insulation, cap on the liner. * assumed" },
+    { title: "End Cap · one piece", text: "One plain end cap, shown apart on a pipe end: a disc over the whole end with a skirt that slips over the outer shell, closing the outer shell, the insulation and the liner*. Press Play." },
+    { title: "1 · Cap on", text: "The end cap slides on over the pipe end until its skirt is on the outer shell." },
+    { title: "2 · Screw the cap", text: "Screws go through the skirt into the outer shell." },
+    { title: "Assembled", text: "One cap closes the whole end: outer shell, insulation and liner. * assumed: the sheet draws the cap but not how it seats" },
   ],
 };
 
@@ -455,54 +452,45 @@ export default function DoubleWallCaps3D({
         ];
       } else {
         view = new THREE.Vector3(0.75, 0.32, 1);
-        // Pipe end (see-through): liner to x = 0, outer shell ends at x = -STICK_OUT, insulation held back to make room
-        // for the ring's skirt.
+        // Pipe end (see-through): liner to x = 0, outer shell ends at x = -STICK_OUT, insulation ends where the outer
+        // shell ends (its face shows in the 2" between).
         const ri = a / 2;
-        const lw = drawWall(a);
         const X = -STICK_OUT;
-        g.add(buildSection(a, t, ghost.gm, { liner: [-LEN, 0], outer: [-LEN, X], ins: [-LEN, X - RING_SKIRT - 0.05], win: [] }));
-        // Outer ring: flat ring on the shell end (hole just clear of the liner) with a rolled rim, skirt into the shell.
-        const ringG = new THREE.Group();
-        ringG.add(flatRing(ri + lw + 0.12, ro, X, X + RING, segs, part, true));
-        const skW = drawWall(OD);
-        const skR = ro - skW - 0.03;
-        const skirtGeo = new THREE.CylinderGeometry(skR, skR, RING_SKIRT, Math.min(160, segs), 1, true);
-        skirtGeo.rotateZ(Math.PI / 2);
-        skirtGeo.translate(X - RING_SKIRT / 2, 0, 0);
-        ringG.add(new THREE.Mesh(skirtGeo, part));
-        const ringApart = 4;
-        ringG.position.x = ringApart;
-        // Liner cap: disc A with a rolled rim on the liner end, skirt inside the liner.
+        g.add(buildSection(a, t, ghost.gm, { liner: [-LEN, 0], outer: [-LEN, X], ins: [-LEN, X - 0.03], win: [] }));
+        // One plain end cap (Brent: no ring): a disc covering the whole end, rolled rim, a skirt back over the liner end
+        // and onto the outer shell (DEC_OVER past the shell end). Cap group origin = the disc's face.
+        const rs = ro + drawWall(OD) + 0.04; // skirt just outside the outer shell
+        const depth = STICK_OUT + DEC_GAP + DEC_OVER;
+        const seg = Math.min(160, 64 + Math.round(OD * 4));
         const capG = new THREE.Group();
-        const rs = ri - lw - 0.03;
-        const face = new THREE.CircleGeometry(ri + 0.03, Math.min(160, 64 + Math.round(a * 4)));
+        const face = new THREE.CircleGeometry(rs, seg);
         face.rotateY(Math.PI / 2);
         capG.add(new THREE.Mesh(face, part));
-        const rim = new THREE.TorusGeometry(ri + 0.03, Math.max(0.06, a * 0.005), 8, Math.min(160, 64 + Math.round(a * 4)));
+        const rim = new THREE.TorusGeometry(rs, Math.max(0.07, OD * 0.005), 8, seg);
         rim.rotateY(Math.PI / 2);
         capG.add(new THREE.Mesh(rim, part));
-        const sk2 = new THREE.CylinderGeometry(rs, rs, CAP_SKIRT, Math.min(160, 64 + Math.round(a * 4)), 1, true);
-        sk2.rotateZ(Math.PI / 2);
-        sk2.translate(-CAP_SKIRT / 2, 0, 0);
-        capG.add(new THREE.Mesh(sk2, part));
-        const emb = new THREE.TorusGeometry(ri * 0.62, Math.min(0.12, 0.04 + a * 0.004), 8, Math.min(160, 64 + Math.round(a * 4)));
+        const sk = new THREE.CylinderGeometry(rs, rs, depth, seg, 1, true);
+        sk.rotateZ(Math.PI / 2);
+        sk.translate(-depth / 2, 0, 0);
+        capG.add(new THREE.Mesh(sk, part));
+        const hem = new THREE.TorusGeometry(rs, Math.max(0.05, OD * 0.004), 6, seg);
+        hem.rotateY(Math.PI / 2);
+        hem.translate(-depth, 0, 0);
+        capG.add(new THREE.Mesh(hem, part));
+        const emb = new THREE.TorusGeometry(rs * 0.62, Math.min(0.12, 0.04 + OD * 0.004), 8, seg);
         emb.rotateY(Math.PI / 2);
         emb.translate(0.01, 0, 0);
         capG.add(new THREE.Mesh(emb, part));
-        const capApart = ringApart + 3.5;
-        capG.position.x = capApart;
-        const ringS = ringScrews(OD, ro, [X - RING_SKIRT / 2], screwMat);
-        const capS = ringScrews(a, ri, [-CAP_SKIRT / 2], screwMat);
-        g.add(ringG, capG, ringS.group, capS.group);
-        allScrews = [...ringS.items, ...capS.items];
+        // apart: the cap waits past the pipe end; assembled: its face sits DEC_GAP past the liner end (x = 0).
+        const capApart = 4;
+        capG.position.x = DEC_GAP + capApart;
+        const capS = ringScrews(OD, rs, [X - DEC_OVER / 2], screwMat);
+        g.add(capG, capS.group);
+        allScrews = [...capS.items];
         steps = [
-          { ms: 1800, cap: 1, moves: [move(ringG, -ringApart)] },
+          { ms: 2000, cap: 1, moves: [move(capG, -capApart)] },
           { ...pause, cap: 2 },
-          { ms: 2000, cap: 2, screws: ringS.items },
-          { ...pause, cap: 3 },
-          { ms: 1800, cap: 3, moves: [move(capG, -capApart)] },
-          { ...pause, cap: 4 },
-          { ms: 2000, cap: 4, screws: capS.items },
+          { ms: 2200, cap: 2, screws: capS.items },
         ];
       }
       doneCap = STEPS[k].length - 1;
@@ -601,7 +589,7 @@ export default function DoubleWallCaps3D({
   const info = STEPS[kind][step] ?? STEPS[kind][0];
   const radio = "btn-raised btn-raised-sm h-10 rounded-[0.65rem] font-display text-lg leading-none short:h-8";
   const label = "text-[11px] font-medium tracking-wide text-muted uppercase";
-  const parts = kind === "dec" ? "ring + cap*" : `inner ${IN_LEN}″* + outer ${OUT_LEN}″*`;
+  const parts = kind === "dec" ? "one cap*" : `inner ${IN_LEN}″* + outer ${OUT_LEN}″*`;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-[#eef2f6] to-[#bcc7d3]" role="dialog" aria-modal="true" aria-label="3D model: double wall round couplings and end cap">
