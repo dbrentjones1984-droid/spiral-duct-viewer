@@ -64,7 +64,7 @@ export const PERF_TILE = 0.75; // drawn perforation pitch (real 3/16" stagger, 4
 // Joint views: the main section ends at the joint, the next section comes in from +X.
 const MAIN_LENGTH = 30;
 const PIECE_LENGTH = 22;
-const BEAD = 0.5; // outer coupling's center bead width (as the single wall PC, duct-connections buildCoupling)
+export const BEAD = 0.5; // outer coupling's center bead width (as the single wall PC, duct-connections buildCoupling)
 export const FLANGE_T = 0.12; // flange ring thickness as drawn
 export const GASKET_T = 0.125; // gasket (single wall flange)
 export const FLANGE_APART = 4; // flanged joint: how far apart the ends start
@@ -245,7 +245,7 @@ export function buildSection(ID: number, t: number, m: DwMats, spec: { liner?: R
  * single wall PC) with a raised bead around its middle; the outer shells slide onto it and meet at the bead. Cut away
  * like the shells so the inner joint shows. Centered on x = 0.
  */
-function buildOuterPC(ro: number, len: number, w: number, segFull: number, mat: THREE.Material, edge: THREE.Material) {
+export function buildOuterPC(ro: number, len: number, w: number, segFull: number, mat: THREE.Material, edge: THREE.Material) {
   const group = new THREE.Group();
   const add = (g: THREE.BufferGeometry, m: THREE.Material) => group.add(new THREE.Mesh(g, m));
   const rc = ro - w - 0.03;
@@ -257,7 +257,7 @@ function buildOuterPC(ro: number, len: number, w: number, segFull: number, mat: 
 }
 
 /** Pipe coupling for the inner shells (Brent's drawing): short plain sleeve just inside the inner shells. Centered on x = 0. */
-function buildInnerPC(ri: number, len: number, w: number, segFull: number, mat: THREE.Material, edge: THREE.Material) {
+export function buildInnerPC(ri: number, len: number, w: number, segFull: number, mat: THREE.Material, edge: THREE.Material) {
   const group = new THREE.Group();
   const add = (g: THREE.BufferGeometry, m: THREE.Material) => group.add(new THREE.Mesh(g, m));
   const rc = ri - w * 0.5 - 0.03;
