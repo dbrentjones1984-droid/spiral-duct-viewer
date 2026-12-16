@@ -7,7 +7,7 @@
      older sdv- cache (never touches other apps on this github.io origin, e.g. the NWCC map). Precaching is best-effort per file, so one slow or failed download (e.g. the big catalogue PDF
      on cellular) never stops the service worker from installing.
    VERSION and PRECACHE are filled in at build time by the sw plugin in vite.config.ts (content hash of the build). */
-const VERSION = 'e48620f81d';
+const VERSION = '8345405fc0';
 const SHELL = 'sdv-shell-' + VERSION;
 const RUNTIME = 'sdv-runtime-' + VERSION;
 const PRECACHE = [
@@ -18,27 +18,27 @@ const PRECACHE = [
   "assets/barlow-condensed-latin-500-normal-HIEiP5Ov.woff",
   "assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff",
   "assets/barlow-condensed-latin-700-normal-Dmwat-ge.woff",
-  "assets/double-wall-caps-3d-JURTbdwg.js",
-  "assets/double-wall-elbow-3d-BkuW6Lwq.js",
-  "assets/double-wall-oval-reducer-3d-CJTaBayk.js",
-  "assets/double-wall-pipe-3d-BQrcPAvq.js",
-  "assets/double-wall-reducer-3d-BTdwvU7s.js",
-  "assets/gored-elbow-3d-3PCcDBzl.js",
+  "assets/double-wall-caps-3d-DWZmxG74.js",
+  "assets/double-wall-elbow-3d-DBHUUOOG.js",
+  "assets/double-wall-oval-reducer-3d-CJ0816LJ.js",
+  "assets/double-wall-pipe-3d-Bs4kisg0.js",
+  "assets/double-wall-reducer-3d-BdNcHfFa.js",
+  "assets/gored-elbow-3d-jeFQEGtR.js",
   "assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2",
   "assets/ibm-plex-sans-latin-400-normal-CYLoc0-x.woff",
   "assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2",
   "assets/ibm-plex-sans-latin-500-normal-BgVn5rGT.woff",
   "assets/ibm-plex-sans-latin-600-normal-Cu4Hd6ag.woff",
   "assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2",
-  "assets/index-CCU1HLL8.js",
+  "assets/index-BaOVM5HO.js",
   "assets/index-Cz9heFnc.css",
-  "assets/model-subtitle-Du2hnZ08.js",
+  "assets/model-subtitle-BBt0TRYm.js",
   "assets/montserrat-DKjwkbnP.woff2",
-  "assets/oval-elbow-3d-DlLozNCX.js",
-  "assets/oval-pipe-3d-D-NQyRpv.js",
+  "assets/oval-elbow-3d-Barajz4v.js",
+  "assets/oval-pipe-3d-DdfuG-WU.js",
   "assets/roboto-Bmhl4ajw.woff2",
   "assets/roboto-italic-CwrsCj7S.woff2",
-  "assets/spiral-pipe-3d-CIkYkSjC.js",
+  "assets/spiral-pipe-3d-5rRDQMX1.js",
   "blueprint.png",
   "home/img/r_dw_lat.webp",
   "home/img/r_dw_round.webp",
