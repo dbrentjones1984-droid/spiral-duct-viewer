@@ -3,7 +3,7 @@ import { Box, ChevronLeft } from "lucide-react";
 import { HEADER_SLOT, HomeButton } from "@/components/home-button";
 import { DuctElbowIcon } from "@/components/duct-elbow-icon";
 import type { CapType, CteeType, LatType, LtapType, RedType, TapType, TeeType, WyeType, OsType, HangerType, GrilleType, OvalBend, OvalElbowType, OvalTeeType, OvalCteeType, OvalLlteeType, OvalLatType, OvalRedType, OvalWyeType, OvalCapType, OvalOsType } from "@/lib/route";
-import type { DwBullType, DwConeType, DwElbowConn, DwLatType, DwTapType, DwLtapType, DwElbowType, DwIns, DwMiterType, DwRedType, DwTeeType, DwCapType, DwWyeType, DwOsType, DwOElbowType } from "@/lib/route";
+import type { DwBullType, DwConeType, DwElbowConn, DwLatType, DwTapType, DwLtapType, DwElbowType, DwIns, DwMiterType, DwRedType, DwTeeType, DwCapType, DwWyeType, DwOsType, DwOElbowType, DwOTeeType } from "@/lib/route";
 
 // three.js is only downloaded when a model is opened (it is still precached for offline use).
 const GoredElbow3D = lazy(() => import("@/components/gored-elbow-3d"));
@@ -659,6 +659,7 @@ export function DoubleWallFittingsPage({
 }
 
 const DoubleWallOvalReducer3D = lazy(() => import("@/components/double-wall-oval-reducer-3d"));
+const DoubleWallOvalTee3D = lazy(() => import("@/components/double-wall-oval-tee-3d"));
 const DoubleWallOvalElbow3D = lazy(() => import("@/components/double-wall-oval-elbow-3d"));
 
 /** Double wall oval fitting models: one card per sheet so far. */
@@ -670,10 +671,16 @@ const DWO_FITTINGS = [
     source: "Sheet 1 · Elbows",
   },
   {
+    id: "tee",
+    name: "Tees & Crosses (DT90 / DRT90 / DC180 / DRC180)",
+    text: "Tee and cross 90° / 180°, reducing types · main A × a · oval taps* · 2″ ends",
+    source: "Sheet 2 · Tees and Crosses",
+  },
+  {
     id: "red",
     name: "Reducers (DCR / DER)",
     text: "Concentric and eccentric reducer · A × a to B × b · R by A − B · 2″ collars",
-    source: "Sheet 2 · Concentric and Eccentric Reducer",
+    source: "Sheet 3 · Concentric and Eccentric Reducer",
   },
 ] as const;
 
@@ -685,15 +692,17 @@ export function DoubleWallOvalFittingsPage({
   model3d,
   dwRed,
   dwOelbow,
+  dwOtee,
   onBack,
   onOpen3d,
   onClose3d,
 }: {
-  model3d: "red" | "elbow" | null;
+  model3d: "red" | "elbow" | "tee" | null;
+  dwOtee: { type: DwOTeeType; ins: DwIns; conn: DwElbowConn };
   dwOelbow: { type: DwOElbowType; bend: OvalBend; ins: DwIns; conn: DwElbowConn };
   dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn };
   onBack: () => void;
-  onOpen3d: (id: "red" | "elbow") => void;
+  onOpen3d: (id: "red" | "elbow" | "tee") => void;
   onClose3d: () => void;
 }) {
   return (
@@ -725,7 +734,7 @@ export function DoubleWallOvalFittingsPage({
           <li key={f.id} className="flex h-full flex-col gap-3 rounded-card border border-[#8e9bab]/60 bg-surface p-3 shadow-[0_2px_10px_rgb(0_28_64/0.12)]">
             <div className="flex items-start gap-3">
               <span className="grid size-20 shrink-0 place-items-center rounded-[0.65rem] bg-paper text-accent ring-1 ring-[#c5d0db]" aria-hidden="true">
-                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} />
+                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} cross={f.id === "tee"} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="line-clamp-2 font-display text-xl leading-tight text-accent">{f.name}</h2>
@@ -759,7 +768,9 @@ export function DoubleWallOvalFittingsPage({
         <Suspense
           fallback={<div className="fixed inset-0 z-50 grid place-items-center bg-[#dfe5eb]/95 font-display text-lg text-accent">Loading 3D model…</div>}
         >
-          {model3d === "elbow" ? (
+          {model3d === "tee" ? (
+            <DoubleWallOvalTee3D key="dwo-tee" initialType={dwOtee.type} initialIns={dwOtee.ins} initialConn={dwOtee.conn} onClose={onClose3d} />
+          ) : model3d === "elbow" ? (
             <DoubleWallOvalElbow3D key="dwo-elbow" initialType={dwOelbow.type} initialBend={dwOelbow.bend} initialIns={dwOelbow.ins} initialConn={dwOelbow.conn} onClose={onClose3d} />
           ) : (
             <DoubleWallOvalReducer3D key="dwo-red" initialType={dwRed.type} initialIns={dwRed.ins} initialConn={dwRed.conn} onClose={onClose3d} />

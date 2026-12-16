@@ -852,7 +852,7 @@ const holeReach = (h: TeeHole, y: number, s: number): [number, number] => {
 };
 
 /** The main between its 2" ends (x = -L/2..L/2) with the branches' holes cut out, as two halves (x < 0 and x > 0). */
-function teeMainGeo(km: Kit, rho: number, L: number, holes: TeeHole[], S: number) {
+export function teeMainGeo(km: Kit, rho: number, L: number, holes: TeeHole[], S: number) {
   const at = (u: number) => km.point(u, rho);
   const which = (u: number) => {
     const [y, z] = at(u);
@@ -920,7 +920,7 @@ function teeMainGeo(km: Kit, rho: number, L: number, holes: TeeHole[], S: number
 }
 
 /** A branch (kit kb, end radius rb) out of the main's rounded edge (end radius rhoMain) on the dir side, out to |z| = yTo. */
-function teeBranchGeo(km: Kit, rhoMain: number, kb: Kit, rb: number, dir: 1 | -1, yTo: number, S: number, shape: BranchShape = straightShape) {
+export function teeBranchGeo(km: Kit, rhoMain: number, kb: Kit, rb: number, dir: 1 | -1, yTo: number, S: number, shape: BranchShape = straightShape) {
   const rows = shape.smooth ? 12 : 8;
   const pos: number[] = [];
   const nor: number[] = [];
@@ -972,7 +972,7 @@ class BranchLoop extends THREE.Curve<THREE.Vector3> {
 }
 
 /** The seam where a branch meets the main, pushed out by k so it sits on both surfaces. */
-class TeeSaddleLoop extends THREE.Curve<THREE.Vector3> {
+export class TeeSaddleLoop extends THREE.Curve<THREE.Vector3> {
   constructor(
     private km: Kit,
     private kb: Kit,
@@ -988,7 +988,7 @@ class TeeSaddleLoop extends THREE.Curve<THREE.Vector3> {
 }
 
 /** Concentric oval reducer from the main (km) at x0 to the outlet (ko) at x1, end radii rm / ro. */
-function teeReducerGeo(km: Kit, rm: number, ko: Kit, ro: number, x0: number, x1: number, S: number) {
+export function teeReducerGeo(km: Kit, rm: number, ko: Kit, ro: number, x0: number, x1: number, S: number) {
   const pos: number[] = [];
   const nor: number[] = [];
   const uv: number[] = [];
@@ -2013,7 +2013,7 @@ export type OvalElbowKind = "gored" | "miter" | "tee" | "ctee" | "lltee" | "lat"
 export const szKey = (s: OvalSz) => `${s.A}x${s.a}`;
 export const szText = (s: OvalSz) => `${s.A}×${s.a}`;
 /** Chart sizes up to max (both axes; the outlet's A strictly smaller), largest first. */
-const sizesWithin = (max: OvalSz, smallerA = false) =>
+export const sizesWithin = (max: OvalSz, smallerA = false) =>
   OVAL_SIZES.filter((s) => (smallerA ? s.A < max.A : s.A <= max.A) && s.a <= max.a)
     .map((s) => ({ A: s.A, a: s.a }))
     .sort((p, q) => q.A - p.A || q.a - p.a);
