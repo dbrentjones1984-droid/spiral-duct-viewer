@@ -497,14 +497,15 @@ export const DWF_ROUND_SHEETS = [
 ] as const;
 
 // Double Wall Fittings · Oval: ordered by printed catalog page. Sheet 1 Brent's "Double Wall Oval · Elbows" (D90HB5 /
-// D60HB3 / D45HB3 / D30HB2; printed page 4), with its own 3D model; sheet 2 "Concentric and Eccentric Reducer" (DCR /
+// D60HB3 / D45HB3 / D30HB2; printed page 4), with its own 3D model; sheet 2 "Double Wall Oval · Tees and Crosses"
+// (DT90 / DRT90 / DC180 / DRC180; printed page 7), with its own 3D model; sheet 3 "Concentric and Eccentric Reducer" (DCR /
 // DER; printed page 11, with the address banner), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
 // (public/sheets/double-wall-oval-fittings-<n>.webp, listed below, and one page each in the PDF). The PDF is the image on a
 // letter page, pixels unchanged (lossless).
 export const DWF_OVAL_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Oval-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Oval-Fittings.pdf",
-  sizeLabel: "2.0 MB",
+  sizeLabel: "3.0 MB",
 };
 
 export const DWF_OVAL_SHEETS = [
@@ -518,8 +519,16 @@ export const DWF_OVAL_SHEETS = [
   },
   {
     n: 2,
-    title: "Concentric and Eccentric Reducer",
+    title: "Tees and Crosses",
     src: `${base}sheets/double-wall-oval-fittings-2.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Oval, Tees and Crosses (printed page 7). DT90, tee 90 degree: main A on both ends with 2 inch ends, tap B on top with a 2 inch end; L = B + 3 inches. DRT90, reducing tee 90 degree: main A in, tap C on top, reducer R to outlet B; L = B + 3 inches; R = refer to reducer drawing. DC180, cross 180 degree: main A both ends, tap B on top and tap C on the bottom; L = largest tap + 3 inches. DRC180, reducing cross 180 degree: main A in, tap D on top and tap C on the bottom, reducer R to outlet B; L = largest tap + 3 inches; R = refer to reducer drawing. All ends have 2 inch collars. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 3,
+    title: "Concentric and Eccentric Reducer",
+    src: `${base}sheets/double-wall-oval-fittings-3.webp`,
     w: 1100,
     h: 1430,
     alt: "Double Wall Oval, Concentric and Eccentric Reducer. DCR, double wall concentric reducer: side view from the large end A by a down to the small end B by b, a 2 inch collar on each end and the reducer length R between; the end view shows the outer flat oval A by a and the inner dashed flat oval B by b. R by reduction A minus B: 1 to 4 inches, R 4; 5 to 8, R 8; 9 to 12, R 12; 13 to 16, R 16. DER, double wall eccentric reducer: the same 2 inch collars, flat along the bottom with the small end B by b offset down. R by reduction A minus B: 1 to 3 inches, R 6; otherwise R equals A minus B times 1.5. Outer shell in blue, inner liner dashed in red.",
