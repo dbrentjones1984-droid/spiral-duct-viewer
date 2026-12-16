@@ -368,7 +368,7 @@ export const DW_ROUND_SHEETS = [
 export const DWF_ROUND_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Round-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Round-Fittings.pdf",
-  sizeLabel: "11.7 MB",
+  sizeLabel: "12.7 MB",
 };
 
 export const DWF_ROUND_SHEETS = [
@@ -451,6 +451,14 @@ export const DWF_ROUND_SHEETS = [
     w: 1100,
     h: 1430,
     alt: "Double Wall Round, Pipe and Fitting Coupling, End Cap, and Start Collar (no start collar is drawn). DPC, pipe coupling, for pipe to pipe connections: side view of size A, an outer band over a longer inner piece, with a 2 inch dimension from the band's edge to the centre line. DFC, fitting coupling, for fitting to fitting connections: the same, with dashed centre lines. DEC, end cap: a thin disc in side view beside its round end view, both size A.",
+  },
+  {
+    n: 11,
+    title: "Wye and Reducing Wye",
+    src: `${base}sheets/double-wall-round-fittings-11.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Round, Wye and Reducing Wye. DY45, wye 45 degree: inlet A at the bottom with a 2 inch end, splitting into two branches at 45 degrees, each branch end A with a 2 inch end. DRY45, reducing wye 45 degree: inlet A with a 2 inch end, two branches at 45 degrees, each with a reducer R and a 2 inch end; R = refer to reducer drawing. Outer shell in blue, inner liner dashed in red.",
   },
 ] as const;
 
