@@ -323,12 +323,14 @@ export const SWF_ROUND_SHEETS = [
 
 // Double Wall Duct · Round: Brent's sheet 1 "Stock Pipe and Fittings" (Double Wall Round Spiral Pipe and Fittings
 // Construction), sheet 2 "Positive Pressure Gauges" (galvanized / paint grade / stainless gauge tables) and sheet 3
-// "Aluminum Gauges" (aluminum 3003-H14); sheets 2 and 3 are sheets only, no 3D model. All kept as sent. The PDF is
-// the three images, one per letter page, pixels unchanged (lossless).
+// "Aluminum Gauges" (aluminum 3003-H14); sheets 2 and 3 are sheets only, no 3D model. Sheet 4 "Access Doors / Duct
+// Connectors" (printed page 17), sheet 5 "Grille Taps" (GTD / GTSD / GTID, printed page 18) and sheet 6 "Manifolding"
+// (printed page 19) are sheets only, no 3D model (Brent: no 3D needed). All kept as sent. The PDF is the images, one
+// per letter page, pixels unchanged (lossless).
 export const DW_ROUND_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Round-Duct.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Round-Duct.pdf",
-  sizeLabel: "4.3 MB",
+  sizeLabel: "7.5 MB",
 };
 
 export const DW_ROUND_SHEETS = [
@@ -355,6 +357,30 @@ export const DW_ROUND_SHEETS = [
     w: 1055,
     h: 1491,
     alt: "Sheet 3, Double Wall Round Spiral Duct Construction Standards, aluminum 3003-H14. Gauges by inner diameter, spiral pipe / fittings, I.D. gauges at +2 inch W.G. and O.D. gauges at -2 inch W.G. (the same values on both sides): 3 to 8 inch, .025 / .032 inch; 9 to 14 inch, .025 / .032; 15 to 26 inch, .032 / .040; 27 to 36 inch, .040 / .050; 37 to 50 inch, .050 / .063; 51 to 60 inch, .063 / .071; 61 to 84 inch, spiral pipe NA, fittings .090. NA: not available or not assigned.",
+  },
+  {
+    n: 4,
+    title: "Access Doors / Duct Connectors",
+    src: `${base}sheets/double-wall-round-4.webp`,
+    w: 1100,
+    h: 1429,
+    alt: "Sheet 4, Double Wall Round, Access Doors / Duct Connectors (printed page 17). Access door: solid, leak proof, insulated, access door for round ducts. Pressure rating +20 inch W.G. to -10 inch W.G.; service temperature range -20 F to 200 F; options non-insulated, observation, and high temperature. Door size / duct size: 8 x 4 inch, 5 to 9 inch; 12 x 8 inch, 10 to 20 inch; 16 x 12 inch, 21 to 36 inch; 24 x 18 inch, 37 to 64 inch. Duct connection flanges: Spiralmate by Ductmate Industries, Inc., available sizes 10 to 72 inch, factory installed or loose for field installation, material options galvanized, stainless steel, PVC coated, aluminized; cross-section labels inner ring (flanges), closure ring, duct wall, gasket, sealant, fastener. Accuflange by Accuduct Manufacturing, Inc., available sizes 10 to 96 inch, factory installed or loose for field installation, material options galvanized, paint grade, stainless steel, PVC coated, aluminum; cross-section dimensions 1-3/8 inch high, 3/8 inch between flanges, 2 inch flange, 5/16 x 3/4 inch neoprene gasket, #8 SMC screw at center, spiral pipe lockseam and seal labeled.",
+  },
+  {
+    n: 5,
+    title: "Grille Taps",
+    src: `${base}sheets/double-wall-round-5.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Sheet 5, Double Wall Round, Grille Taps (printed page 18): a rectangular collar W wide along the pipe and H high on the side of the double wall round pipe, the inner liner and insulation drawn in red. GTD (Field Installation), grille tap (no saddle). GTSD (Field Installation), grille tap with 1 inch saddle included. GTID (Factory Installed on Pipe), grille tap installed. Each: to order list W, H, & pipe size. R = refer to reducer drawing.",
+  },
+  {
+    n: 6,
+    title: "Manifolding",
+    src: `${base}sheets/double-wall-round-6.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Sheet 6, Double Wall Round, Manifolding (printed page 19). Top: 14 inch I.D. spiral pipe with an 8 inch I.D. CT installed on top and an 8 inch ST installed below, ending in a 14 x 10 inch I.D. reducer (installed). Bottom: 14 inch I.D. spiral pipe with two grille taps installed, ending in a 14 x 10 inch I.D. reducer (installed). Manifolded spiral pipe: reduces installation cost (eliminates a majority of the pipe / fitting connections; round sections available in length up to 20'-0 inch; all manifolded sections are numbered and color coded; factory installed flanges are available); taps are installed on the pipe as specified by the drawing; manifolding reduces duct leakage by eliminating the number of joints; standard taps are tack welded and sealed (continuously welded taps are available).",
   },
 ] as const;
 
