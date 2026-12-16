@@ -32,7 +32,7 @@ import { dwFittingGauge, STOCK_DIAMETERS } from "@/lib/sheets";
  * modelled): DPC pipe coupling, DFC fitting coupling, DEC end cap, one size A (inside / liner diameter), insulation
  * 1", 2" or 3". The single wall model (gored-elbow-3d.tsx, "Couplings, caps & collars": PC, FC, EC) and the double
  * wall pipe's coupling joint (double-wall-pipe-3d.tsx: an inner coupling for the liners, then an outer coupling with a
- * bead for the outer shells), each part shown with what it goes on (see-through reference), pulled apart; Play puts
+ * bead for the outer shells), each part shown with what it goes on (solid metal pipe / fitting ends), pulled apart; Play puts
  * it together and drives the screws. Exterior only: no cutaway, no perforated option.
  * Sheet reading (flagged * in the UI): the drawn outer band is shorter than the inner piece it sits over, the 2"
  * dimension being the single wall sheet's: outer band 2" long, inner piece 4" (1" past the band each side).
@@ -55,7 +55,7 @@ export const DW_CAP: Record<DwCapType, { code: string; name: string; short: stri
 };
 const IN_LEN = 4; // inner coupling / sleeve (sheet: the inner piece, 1" past the outer band each side; assumed)
 const OUT_LEN = 2; // outer coupling / band (sheet 2")
-const LEN = 7; // see-through pipe / fitting body length shown
+const LEN = 7; // pipe / fitting body length shown
 const DEC_OVER = 1; // end cap skirt: onto the outer shell past its end
 const DEC_GAP = 0.1; // end cap face just past the liner end
 
@@ -200,20 +200,20 @@ export default function DoubleWallCaps3D({
     const spangle = spangleTexture();
     spangle.repeat.set(1 / 10, 1 / 10);
     const fiber = fiberTexture();
-    const ghostOf = (color: number, opacity: number, map?: THREE.Texture) =>
-      new THREE.MeshStandardMaterial({ color, map, metalness: 0.5, roughness: 0.5, envMapIntensity: 0.8, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
-    // The parts: the double wall pipe viewer's coupling look. The pipes / fitting ends they go on: the same, see-through.
+    // The pipes / fitting ends the parts go on: solid galvanized metal, the same materials as the double wall pipe
+    // (outer shell, liner, seams, cut edges) and the double wall reducer / elbows (fitting body and collars), so the
+    // O.D. shell and the I.D. liner read as sheet metal with the insulation between them (seen at the open ends).
     const insul = new THREE.MeshStandardMaterial({ color: 0xf0b640, map: fiber, metalness: 0, roughness: 0.95, envMapIntensity: 0.55, side: THREE.DoubleSide });
     const insulCut = new THREE.MeshStandardMaterial({ color: 0xd9962a, map: fiber, metalness: 0, roughness: 1, envMapIntensity: 0.45, side: THREE.DoubleSide });
-    const gOuter = ghostOf(0xffffff, 0.3, spangle);
-    const gSeam = ghostOf(0xd4d9de, 0.5);
-    const gEdge = ghostOf(0xf4f7fa, 0.5);
-    const gLiner = ghostOf(0xdfe3e7, 0.42, spangle);
-    const gLinerSeam = ghostOf(0xc9cfd5, 0.5);
-    const gE = ghostOf(0xffffff, 0.3, spangleE);
-    const gEIn = ghostOf(0x9aa3ac, 0.3);
-    const gEC = ghostOf(0xdfe3e7, 0.4, spangleE);
-    const gFlange = ghostOf(0xf2f5f8, 0.5);
+    const gOuter = new THREE.MeshStandardMaterial({ color: 0xffffff, map: spangle, metalness: 0.82, roughness: 0.36, envMapIntensity: 0.95, side: THREE.DoubleSide });
+    const gSeam = new THREE.MeshStandardMaterial({ color: 0xd4d9de, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.05 });
+    const gEdge = new THREE.MeshStandardMaterial({ color: 0xf4f7fa, metalness: 0.6, roughness: 0.25, envMapIntensity: 1.3, side: THREE.DoubleSide });
+    const gLiner = new THREE.MeshStandardMaterial({ color: 0xdfe3e7, map: spangle, metalness: 0.8, roughness: 0.4, envMapIntensity: 0.85, side: THREE.DoubleSide });
+    const gLinerSeam = new THREE.MeshStandardMaterial({ color: 0xc9cfd5, metalness: 0.85, roughness: 0.35 });
+    const gE = new THREE.MeshStandardMaterial({ color: 0xffffff, map: spangleE, metalness: 0.82, roughness: 0.36, envMapIntensity: 0.95 });
+    const gEIn = new THREE.MeshStandardMaterial({ color: 0x9aa3ac, metalness: 0.7, roughness: 0.5, side: THREE.BackSide, envMapIntensity: 0.6 });
+    const gEC = new THREE.MeshStandardMaterial({ color: 0xdfe3e7, map: spangleE, metalness: 0.8, roughness: 0.4, envMapIntensity: 0.85 });
+    const gFlange = new THREE.MeshStandardMaterial({ color: 0xf2f5f8, metalness: 0.8, roughness: 0.24, envMapIntensity: 1.25, side: THREE.DoubleSide });
     const part = new THREE.MeshStandardMaterial({ color: 0xe1e9f2, metalness: 0.8, roughness: 0.24, envMapIntensity: 1.25, side: THREE.DoubleSide });
     const screwMat = new THREE.MeshStandardMaterial({ color: 0x6f7a86, metalness: 0.75, roughness: 0.32, envMapIntensity: 1.1 });
     const allMats = [insul, insulCut, gOuter, gSeam, gEdge, gLiner, gLinerSeam, gE, gEIn, gEC, gFlange, part, screwMat];
@@ -351,7 +351,7 @@ export default function DoubleWallCaps3D({
 
     let cur = { a: 12, t: 1 as DwIns, kind: "dpc" as DwCapType };
 
-    /** Fitting end (see-through) with its short body, open tip at x = 0, +X out. */
+    /** Fitting end (solid metal) with its short body, open tip at x = 0, +X out. */
     const fittingEnd = (a: number, t: number) => {
       const f = new THREE.Group();
       f.add(buildSection(a, t, ghost.gm, { liner: [-LEN - 4, -4], outer: [-LEN - 4, -4], ins: [-LEN - 4, -2.05], win: [] }));
@@ -452,7 +452,7 @@ export default function DoubleWallCaps3D({
         ];
       } else {
         view = new THREE.Vector3(0.75, 0.32, 1);
-        // Pipe end (see-through): liner to x = 0, outer shell ends at x = -STICK_OUT, insulation ends where the outer
+        // Pipe end (solid metal): liner to x = 0, outer shell ends at x = -STICK_OUT, insulation ends where the outer
         // shell ends (its face shows in the 2" between).
         const ri = a / 2;
         const X = -STICK_OUT;
