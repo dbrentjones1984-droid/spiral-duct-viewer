@@ -363,12 +363,12 @@ export const DW_ROUND_SHEETS = [
 // (DT90 / DRT90 / DC180 / DRC180; printed page 7, with the address banner) and "Conical Tees and Conical Crosses"
 // (DCT90 / DRCT90 / DCC180 / DRCC180; printed page 8, with the address banner) and "Laterals" (DL45 / DRL45 / DLC45 /
 // DRLC45; printed page 9, with the address banner) and "Straight Taps and Conical Taps" (DSST90 / DCT90 saddle / DST90 / DCT90
-// no saddle; printed page 11, with the address banner) and "Laterals Taps" (DLST45 / DLT45, printed "LT45", shown as DLT45 per Brent; printed page 12) and "Concentric and Eccentric Reducer" (DCR / DER; printed page 13, with the address banner) and "Pipe and Fitting Coupling, End Cap, and Start Collar" (DPC / DFC / DEC; printed page 14; no start collar is drawn), each with its own 3D model, kept as sent. More fitting sheets get added here the same way (public/sheets/double-wall-round-fittings-<n>.webp, listed
+// no saddle; printed page 11, with the address banner) and "Laterals Taps" (DLST45 / DLT45, printed "LT45", shown as DLT45 per Brent; printed page 12) and "Concentric and Eccentric Reducer" (DCR / DER; printed page 13, with the address banner) and "Pipe and Fitting Coupling, End Cap, and Start Collar" (DPC / DFC / DEC; printed page 14; no start collar is drawn) and "Double Wall Round" offset and square to round transition (DOS / DSQ2RD; printed page 16; its L table prints with no rows), each with its own 3D model, kept as sent. More fitting sheets get added here the same way (public/sheets/double-wall-round-fittings-<n>.webp, listed
 // below, and one page each in the PDF). The PDF is the image on a letter page, pixels unchanged (lossless).
 export const DWF_ROUND_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Round-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Round-Fittings.pdf",
-  sizeLabel: "12.7 MB",
+  sizeLabel: "13.8 MB",
 };
 
 export const DWF_ROUND_SHEETS = [
@@ -459,6 +459,14 @@ export const DWF_ROUND_SHEETS = [
     w: 1100,
     h: 1430,
     alt: "Double Wall Round, Wye and Reducing Wye. DY45, wye 45 degree: inlet A at the bottom with a 2 inch end, splitting into two branches at 45 degrees, each branch end A with a 2 inch end. DRY45, reducing wye 45 degree: inlet A with a 2 inch end, two branches at 45 degrees, each with a reducer R and a 2 inch end; R = refer to reducer drawing. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 12,
+    title: "Offset and Square to Round Transition",
+    src: `${base}sheets/double-wall-round-fittings-12.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Round, Offset and Square to Round Transition. DOS, offset: round A on both ends with 2 inch ends, the second end raised by the OFFSET; L = A times 2. DSQ2RD, square to round transition: rectangular H by W end to round A with a 2 inch end, length L. Table header: A, largest length H or W minus round diameter, and L in inches, with no rows. Outer shell in blue, inner liner dashed in red.",
   },
 ] as const;
 
