@@ -255,7 +255,7 @@ function profile(kit: Kit, hard: boolean, u: number, rho: number) {
 }
 
 /** One gore: straight oval piece along the tangent at t, cut by the joint planes at angles a0 and a1. */
-function gore(kit: Kit, hard: boolean, R: number, rho: number, t: number, a0: number, a1: number, vBase: number, S: number) {
+export function gore(kit: Kit, hard: boolean, R: number, rho: number, t: number, a0: number, a1: number, vBase: number, S: number) {
   const O = centerline(t, R);
   const T = tangent(t);
   const N = outward(t);
@@ -295,7 +295,7 @@ function gore(kit: Kit, hard: boolean, R: number, rho: number, t: number, a0: nu
 }
 
 /** Closed loop around a gore joint (the stretched oval where the joint plane cuts the piece), for the raised seam. */
-class JointLoop extends THREE.Curve<THREE.Vector3> {
+export class JointLoop extends THREE.Curve<THREE.Vector3> {
   constructor(
     private kit: Kit,
     private hard: boolean,
@@ -362,7 +362,7 @@ export function buildCollar(kit: Kit, style: EndStyle, { metal, inside, seam }: 
  * End frame: origin at the open end's centre, +X out of the elbow, local Z along the major axis (the oval helpers'
  * major axis), so collars and connections are built along +X the same as on the straight duct.
  */
-function endFrame(end: 0 | 1, R: number, angle: number, hard: boolean) {
+export function endFrame(end: 0 | 1, R: number, angle: number, hard: boolean) {
   const t = end === 0 ? 0 : angle;
   const out = tangent(t).multiplyScalar(end === 0 ? -1 : 1);
   const major = hard ? outward(t) : B.clone();

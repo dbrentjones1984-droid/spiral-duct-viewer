@@ -496,21 +496,30 @@ export const DWF_ROUND_SHEETS = [
   },
 ] as const;
 
-// Double Wall Fittings · Oval: Brent's sheet "Concentric and Eccentric Reducer" (DCR / DER; printed page 11, with the
-// address banner), with its own 3D model, kept as sent. More oval fitting sheets get added here the same way
+// Double Wall Fittings · Oval: ordered by printed catalog page. Sheet 1 Brent's "Double Wall Oval · Elbows" (D90HB5 /
+// D60HB3 / D45HB3 / D30HB2; printed page 4), with its own 3D model; sheet 2 "Concentric and Eccentric Reducer" (DCR /
+// DER; printed page 11, with the address banner), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
 // (public/sheets/double-wall-oval-fittings-<n>.webp, listed below, and one page each in the PDF). The PDF is the image on a
 // letter page, pixels unchanged (lossless).
 export const DWF_OVAL_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Oval-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Oval-Fittings.pdf",
-  sizeLabel: "1.2 MB",
+  sizeLabel: "2.0 MB",
 };
 
 export const DWF_OVAL_SHEETS = [
   {
     n: 1,
-    title: "Concentric and Eccentric Reducer",
+    title: "Elbows",
     src: `${base}sheets/double-wall-oval-fittings-1.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Oval, Elbows (printed page 4). D90HB5, 90 degree 5-piece elbow; D60HB3, 60 degree 3-piece elbow; D45HB3, 45 degree 3-piece elbow; D30HB2, 30 degree 2-piece elbow. Each flat oval A by a on both ends with 2 inch ends, centre line radius R. Standard center line radius equals 1-1/2 times diameter: R = 1.5 x A, hard bend; R = 1.5 x a, easy bend. Available in both hard bend and easy bend. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 2,
+    title: "Concentric and Eccentric Reducer",
+    src: `${base}sheets/double-wall-oval-fittings-2.webp`,
     w: 1100,
     h: 1430,
     alt: "Double Wall Oval, Concentric and Eccentric Reducer. DCR, double wall concentric reducer: side view from the large end A by a down to the small end B by b, a 2 inch collar on each end and the reducer length R between; the end view shows the outer flat oval A by a and the inner dashed flat oval B by b. R by reduction A minus B: 1 to 4 inches, R 4; 5 to 8, R 8; 9 to 12, R 12; 13 to 16, R 16. DER, double wall eccentric reducer: the same 2 inch collars, flat along the bottom with the small end B by b offset down. R by reduction A minus B: 1 to 3 inches, R 6; otherwise R equals A minus B times 1.5. Outer shell in blue, inner liner dashed in red.",
