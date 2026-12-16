@@ -121,7 +121,7 @@ export type Route =
   | { page: "dwf-round" }
   | { page: "dwf-models"; model3d: "elbow" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap" | "reducer" | "couplings" | "wye" | "offset" | null; dwOs: { type: DwOsType; ins: DwIns; conn: DwElbowConn }; dwWye: { type: DwWyeType; ins: DwIns; conn: DwElbowConn }; dwCap: { type: DwCapType; ins: DwIns }; dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn }; dwElbow: { type: DwElbowType; ins: DwIns; conn: DwElbowConn }; dwMiter: { type: DwMiterType; ins: DwIns; conn: DwElbowConn }; dwBull: { type: DwBullType; ins: DwIns; conn: DwElbowConn }; dwTee: { type: DwTeeType; ins: DwIns; conn: DwElbowConn }; dwCone: { type: DwConeType; ins: DwIns; conn: DwElbowConn }; dwLat: { type: DwLatType; ins: DwIns; conn: DwElbowConn }; dwTap: { type: DwTapType; ins: DwIns; conn: DwElbowConn }; dwLtap: { type: DwLtapType; ins: DwIns; conn: DwElbowConn } }
   | { page: "dwf-oval" }
-  | { page: "dwfo-models"; model3d: "red" | null; dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn } }
+  | { page: "dwfo-models"; model3d: "red" | "elbow" | null; dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn }; dwOelbow: { type: DwOElbowType; bend: OvalBend; ins: DwIns; conn: DwElbowConn } }
   | { page: "swf-round" }
   | { page: "swf-oval" }
   | { page: "swfo-models"; model3d: "elbow" | "miter" | "tee" | "ctee" | "lltee" | "lat" | "red" | "wye" | "cap" | "offset" | null; ovalElbowType?: OvalElbowType; bend?: OvalBend; ovalTeeType?: OvalTeeType; ovalCteeType?: OvalCteeType; ovalLlteeType?: OvalLlteeType; ovalLatType?: OvalLatType; ovalRedType?: OvalRedType; ovalWyeType?: OvalWyeType; ovalCapType?: OvalCapType; ovalOsType?: OvalOsType }
@@ -222,6 +222,8 @@ export type GrilleType = (typeof GRILLE_TYPES)[number];
 /** Single Wall Oval Elbows sheet types (one model, picked in the viewer). */
 export const OVAL_ELBOW_TYPES = ["90hb5", "60hb3", "45hb3", "30hb2"] as const;
 export type OvalElbowType = (typeof OVAL_ELBOW_TYPES)[number];
+export const DW_OELBOW_TYPES = ["d90hb5", "d60hb3", "d45hb3", "d30hb2"] as const;
+export type DwOElbowType = (typeof DW_OELBOW_TYPES)[number];
 /** Hard bend: R = 1.5 x A (turns across the major axis); easy bend: R = 1.5 x α (turns across the minor axis). */
 /** Single Wall Oval Tees and Crosses sheet types (one model, picked in the viewer). */
 export const OVAL_TEE_TYPES = ["0t90", "0rt90", "0c180", "0rc180"] as const;
@@ -299,6 +301,12 @@ export const dwRedHash = (t: DwRedType = "dcr", ins: DwIns = 1, conn: DwElbowCon
 };
 export const DWF_OVAL_HASH = "#/double-wall-fittings/oval";
 export const DWF_OVAL_3D_HASH = "#/double-wall-fittings/oval/3d";
+export const DW_OELBOW_3D_HASH = "#/double-wall-fittings/oval/3d/elbow";
+/** Deep link to the double wall oval elbow model (defaults left out: D90HB5, hard bend, 1" insulation, slip joint). */
+export const dwOelbowHash = (t: DwOElbowType = "d90hb5", bend: OvalBend = "hard", ins: DwIns = 1, conn: DwElbowConn = "slip") => {
+  const q = [t !== "d90hb5" ? `type=${t}` : "", bend !== "hard" ? `bend=${bend}` : "", ins !== 1 ? `ins=${ins}` : "", conn !== "slip" ? `conn=${conn}` : ""].filter(Boolean).join("&");
+  return q ? `${DW_OELBOW_3D_HASH}?${q}` : DW_OELBOW_3D_HASH;
+};
 export const DW_ORED_3D_HASH = "#/double-wall-fittings/oval/3d/reducer";
 /** Deep link to the double wall oval reducer model (defaults left out: DCR, 1" insulation, slip joint). */
 export const dwOredHash = (t: DwRedType = "dcr", ins: DwIns = 1, conn: DwElbowConn = "slip") => {
@@ -461,14 +469,23 @@ function parse(hash: string): Route {
     }
   }
   if (h === DWF_OVAL_HASH) return { page: "dwf-oval" };
-  if (h === DWF_OVAL_3D_HASH) return { page: "dwfo-models", model3d: null, dwRed: { type: "dcr", ins: 1, conn: "slip" } };
+  if (h === DWF_OVAL_3D_HASH) return { page: "dwfo-models", model3d: null, dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" } };
   if (h === DW_ORED_3D_HASH || h.startsWith(`${DW_ORED_3D_HASH}?`)) {
     const q = new URLSearchParams(h.slice(DW_ORED_3D_HASH.length + 1));
     const t = q.get("type")?.toLowerCase();
     const ins = DW_INS.find((x) => x === Number(q.get("ins")?.replace(/[^0-9]/g, ""))) ?? 1;
     const c = q.get("conn")?.toLowerCase();
     const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
-    return { page: "dwfo-models", model3d: "red", dwRed: { type: DW_RED_TYPES.find((x) => x === t) ?? "dcr", ins, conn } };
+    return { page: "dwfo-models", model3d: "red", dwRed: { type: DW_RED_TYPES.find((x) => x === t) ?? "dcr", ins, conn }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" } };
+  }
+  if (h === DW_OELBOW_3D_HASH || h.startsWith(`${DW_OELBOW_3D_HASH}?`)) {
+    const q = new URLSearchParams(h.slice(DW_OELBOW_3D_HASH.length + 1));
+    const t = q.get("type")?.toLowerCase();
+    const ins = DW_INS.find((x) => x === Number(q.get("ins")?.replace(/[^0-9]/g, ""))) ?? 1;
+    const c = q.get("conn")?.toLowerCase();
+    const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
+    const bend = OVAL_BENDS.find((x) => x === q.get("bend")?.toLowerCase()) ?? "hard";
+    return { page: "dwfo-models", model3d: "elbow", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: DW_OELBOW_TYPES.find((x) => x === t) ?? "d90hb5", bend, ins, conn } };
   }
   if (h === DWF_ROUND_3D_HASH) return { page: "dwf-models", model3d: null, dwOs: { type: "dos", ins: 1, conn: "slip" }, dwWye: { type: "dy45", ins: 1, conn: "slip" }, dwCap: { type: "dpc", ins: 1 }, dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwElbow: { type: "de90", ins: 1, conn: "slip" }, dwMiter: { type: "dmev90", ins: 1, conn: "slip" }, dwBull: { type: "dbt90", ins: 1, conn: "slip" }, dwTee: { type: "dt90", ins: 1, conn: "slip" }, dwCone: { type: "dct90", ins: 1, conn: "slip" }, dwLat: { type: "dl45", ins: 1, conn: "slip" }, dwTap: { type: "dsst90", ins: 1, conn: "slip" }, dwLtap: { type: "dlst45", ins: 1, conn: "slip" } };
   if (h === DWF_ROUND_HASH) return { page: "dwf-round" };
