@@ -121,7 +121,7 @@ export type Route =
   | { page: "dwf-round" }
   | { page: "dwf-models"; model3d: "elbow" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap" | "lowloss" | "reducer" | "couplings" | "wye" | "offset" | null; dwOs: { type: DwOsType; ins: DwIns; conn: DwElbowConn }; dwWye: { type: DwWyeType; ins: DwIns; conn: DwElbowConn }; dwCap: { type: DwCapType; ins: DwIns }; dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn }; dwElbow: { type: DwElbowType; ins: DwIns; conn: DwElbowConn }; dwMiter: { type: DwMiterType; ins: DwIns; conn: DwElbowConn }; dwBull: { type: DwBullType; ins: DwIns; conn: DwElbowConn }; dwTee: { type: DwTeeType; ins: DwIns; conn: DwElbowConn }; dwCone: { type: DwConeType; ins: DwIns; conn: DwElbowConn }; dwLat: { type: DwLatType; ins: DwIns; conn: DwElbowConn }; dwTap: { type: DwTapType; ins: DwIns; conn: DwElbowConn }; dwLtap: { type: DwLtapType; ins: DwIns; conn: DwElbowConn }; dwLl: { type: DwLlType; ins: DwIns; conn: DwElbowConn } }
   | { page: "dwf-oval" }
-  | { page: "dwfo-models"; model3d: "red" | "elbow" | "tee" | "con" | "lat" | "wye" | null; dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn }; dwOelbow: { type: DwOElbowType; bend: OvalBend; ins: DwIns; conn: DwElbowConn }; dwOtee: { type: DwOTeeType; ins: DwIns; conn: DwElbowConn }; dwOcon: { type: DwOConType; ins: DwIns; conn: DwElbowConn }; dwOlat: { type: DwOLatType; ins: DwIns; conn: DwElbowConn }; dwOwye: { type: DwOWyeType; ins: DwIns; conn: DwElbowConn } }
+  | { page: "dwfo-models"; model3d: "red" | "elbow" | "tee" | "con" | "lat" | "wye" | "os" | null; dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn }; dwOelbow: { type: DwOElbowType; bend: OvalBend; ins: DwIns; conn: DwElbowConn }; dwOtee: { type: DwOTeeType; ins: DwIns; conn: DwElbowConn }; dwOcon: { type: DwOConType; ins: DwIns; conn: DwElbowConn }; dwOlat: { type: DwOLatType; ins: DwIns; conn: DwElbowConn }; dwOwye: { type: DwOWyeType; ins: DwIns; conn: DwElbowConn }; dwOos: { type: DwOOsType; ins: DwIns; conn: DwElbowConn } }
   | { page: "swf-round" }
   | { page: "swf-oval" }
   | { page: "swfo-models"; model3d: "elbow" | "miter" | "tee" | "ctee" | "lltee" | "lat" | "red" | "wye" | "cap" | "offset" | null; ovalElbowType?: OvalElbowType; bend?: OvalBend; ovalTeeType?: OvalTeeType; ovalCteeType?: OvalCteeType; ovalLlteeType?: OvalLlteeType; ovalLatType?: OvalLatType; ovalRedType?: OvalRedType; ovalWyeType?: OvalWyeType; ovalCapType?: OvalCapType; ovalOsType?: OvalOsType }
@@ -312,6 +312,8 @@ export const DW_OLAT_TYPES = ["dol45", "dorl45", "dolc45", "dorlc45"] as const;
 export type DwOLatType = (typeof DW_OLAT_TYPES)[number];
 export const DW_OWYE_TYPES = ["dy45", "dry45"] as const;
 export type DwOWyeType = (typeof DW_OWYE_TYPES)[number];
+export const DW_OOS_TYPES = ["os", "sq2rd"] as const;
+export type DwOOsType = (typeof DW_OOS_TYPES)[number];
 export const DW_OTEE_3D_HASH = "#/double-wall-fittings/oval/3d/tee";
 /** Deep link to the double wall oval tee / cross model (defaults left out: DT90, 1" insulation, slip joint). */
 export const dwOteeHash = (t: DwOTeeType = "dt90", ins: DwIns = 1, conn: DwElbowConn = "slip") => {
@@ -335,6 +337,12 @@ export const DW_OWYE_3D_HASH = "#/double-wall-fittings/oval/3d/wye";
 export const dwOwyeHash = (t: DwOWyeType = "dy45", ins: DwIns = 1, conn: DwElbowConn = "slip") => {
   const q = [t !== "dy45" ? `type=${t}` : "", ins !== 1 ? `ins=${ins}` : "", conn !== "slip" ? `conn=${conn}` : ""].filter(Boolean).join("&");
   return q ? `${DW_OWYE_3D_HASH}?${q}` : DW_OWYE_3D_HASH;
+};
+export const DW_OOS_3D_HASH = "#/double-wall-fittings/oval/3d/offset";
+/** Deep link to the double wall oval offset / square to oval model (defaults left out: OS, 1" insulation, slip joint). */
+export const dwOosHash = (t: DwOOsType = "os", ins: DwIns = 1, conn: DwElbowConn = "slip") => {
+  const q = [t !== "os" ? `type=${t}` : "", ins !== 1 ? `ins=${ins}` : "", conn !== "slip" ? `conn=${conn}` : ""].filter(Boolean).join("&");
+  return q ? `${DW_OOS_3D_HASH}?${q}` : DW_OOS_3D_HASH;
 };
 export const DW_OELBOW_3D_HASH = "#/double-wall-fittings/oval/3d/elbow";
 /** Deep link to the double wall oval elbow model (defaults left out: D90HB5, hard bend, 1" insulation, slip joint). */
@@ -510,14 +518,14 @@ function parse(hash: string): Route {
     }
   }
   if (h === DWF_OVAL_HASH) return { page: "dwf-oval" };
-  if (h === DWF_OVAL_3D_HASH) return { page: "dwfo-models", model3d: null, dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" } };
+  if (h === DWF_OVAL_3D_HASH) return { page: "dwfo-models", model3d: null, dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" }, dwOos: { type: "os", ins: 1, conn: "slip" } };
   if (h === DW_ORED_3D_HASH || h.startsWith(`${DW_ORED_3D_HASH}?`)) {
     const q = new URLSearchParams(h.slice(DW_ORED_3D_HASH.length + 1));
     const t = q.get("type")?.toLowerCase();
     const ins = DW_INS.find((x) => x === Number(q.get("ins")?.replace(/[^0-9]/g, ""))) ?? 1;
     const c = q.get("conn")?.toLowerCase();
     const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
-    return { page: "dwfo-models", model3d: "red", dwRed: { type: DW_RED_TYPES.find((x) => x === t) ?? "dcr", ins, conn }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" } };
+    return { page: "dwfo-models", model3d: "red", dwRed: { type: DW_RED_TYPES.find((x) => x === t) ?? "dcr", ins, conn }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" }, dwOos: { type: "os", ins: 1, conn: "slip" } };
   }
   if (h === DW_OELBOW_3D_HASH || h.startsWith(`${DW_OELBOW_3D_HASH}?`)) {
     const q = new URLSearchParams(h.slice(DW_OELBOW_3D_HASH.length + 1));
@@ -526,7 +534,7 @@ function parse(hash: string): Route {
     const c = q.get("conn")?.toLowerCase();
     const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
     const bend = OVAL_BENDS.find((x) => x === q.get("bend")?.toLowerCase()) ?? "hard";
-    return { page: "dwfo-models", model3d: "elbow", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: DW_OELBOW_TYPES.find((x) => x === t) ?? "d90hb5", bend, ins, conn }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" } };
+    return { page: "dwfo-models", model3d: "elbow", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: DW_OELBOW_TYPES.find((x) => x === t) ?? "d90hb5", bend, ins, conn }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" }, dwOos: { type: "os", ins: 1, conn: "slip" } };
   }
   if (h === DW_OTEE_3D_HASH || h.startsWith(`${DW_OTEE_3D_HASH}?`)) {
     const q = new URLSearchParams(h.slice(DW_OTEE_3D_HASH.length + 1));
@@ -534,7 +542,7 @@ function parse(hash: string): Route {
     const ins = DW_INS.find((x) => x === Number(q.get("ins")?.replace(/[^0-9]/g, ""))) ?? 1;
     const c = q.get("conn")?.toLowerCase();
     const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
-    return { page: "dwfo-models", model3d: "tee", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: DW_OTEE_TYPES.find((x) => x === t) ?? "dt90", ins, conn }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" } };
+    return { page: "dwfo-models", model3d: "tee", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: DW_OTEE_TYPES.find((x) => x === t) ?? "dt90", ins, conn }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" }, dwOos: { type: "os", ins: 1, conn: "slip" } };
   }
   if (h === DW_OCON_3D_HASH || h.startsWith(`${DW_OCON_3D_HASH}?`)) {
     const q = new URLSearchParams(h.slice(DW_OCON_3D_HASH.length + 1));
@@ -542,7 +550,7 @@ function parse(hash: string): Route {
     const ins = DW_INS.find((x) => x === Number(q.get("ins")?.replace(/[^0-9]/g, ""))) ?? 1;
     const c = q.get("conn")?.toLowerCase();
     const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
-    return { page: "dwfo-models", model3d: "con", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: DW_OCON_TYPES.find((x) => x === t) ?? "doct90", ins, conn }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" } };
+    return { page: "dwfo-models", model3d: "con", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: DW_OCON_TYPES.find((x) => x === t) ?? "doct90", ins, conn }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" }, dwOos: { type: "os", ins: 1, conn: "slip" } };
   }
   if (h === DW_OLAT_3D_HASH || h.startsWith(`${DW_OLAT_3D_HASH}?`)) {
     const q = new URLSearchParams(h.slice(DW_OLAT_3D_HASH.length + 1));
@@ -550,7 +558,7 @@ function parse(hash: string): Route {
     const ins = DW_INS.find((x) => x === Number(q.get("ins")?.replace(/[^0-9]/g, ""))) ?? 1;
     const c = q.get("conn")?.toLowerCase();
     const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
-    return { page: "dwfo-models", model3d: "lat", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: DW_OLAT_TYPES.find((x) => x === t) ?? "dol45", ins, conn }, dwOwye: { type: "dy45", ins: 1, conn: "slip" } };
+    return { page: "dwfo-models", model3d: "lat", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: DW_OLAT_TYPES.find((x) => x === t) ?? "dol45", ins, conn }, dwOwye: { type: "dy45", ins: 1, conn: "slip" }, dwOos: { type: "os", ins: 1, conn: "slip" } };
   }
   if (h === DW_OWYE_3D_HASH || h.startsWith(`${DW_OWYE_3D_HASH}?`)) {
     const q = new URLSearchParams(h.slice(DW_OWYE_3D_HASH.length + 1));
@@ -558,8 +566,16 @@ function parse(hash: string): Route {
     const ins = DW_INS.find((x) => x === Number(q.get("ins")?.replace(/[^0-9]/g, ""))) ?? 1;
     const c = q.get("conn")?.toLowerCase();
     const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
-    return { page: "dwfo-models", model3d: "wye", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: DW_OWYE_TYPES.find((x) => x === t) ?? "dy45", ins, conn } };
+    return { page: "dwfo-models", model3d: "wye", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: DW_OWYE_TYPES.find((x) => x === t) ?? "dy45", ins, conn }, dwOos: { type: "os", ins: 1, conn: "slip" } };
+  }  if (h === DW_OOS_3D_HASH || h.startsWith(`${DW_OOS_3D_HASH}?`)) {
+    const q = new URLSearchParams(h.slice(DW_OOS_3D_HASH.length + 1));
+    const t = q.get("type")?.toLowerCase();
+    const ins = DW_INS.find((x) => x === Number(q.get("ins")?.replace(/[^0-9]/g, ""))) ?? 1;
+    const c = q.get("conn")?.toLowerCase();
+    const conn = DW_ELBOW_CONNS.find((x) => x === (c === "coupling" ? "slip" : c)) ?? "slip";
+    return { page: "dwfo-models", model3d: "os", dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwOelbow: { type: "d90hb5", bend: "hard", ins: 1, conn: "slip" }, dwOtee: { type: "dt90", ins: 1, conn: "slip" }, dwOcon: { type: "doct90", ins: 1, conn: "slip" }, dwOlat: { type: "dol45", ins: 1, conn: "slip" }, dwOwye: { type: "dy45", ins: 1, conn: "slip" }, dwOos: { type: DW_OOS_TYPES.find((x) => x === t) ?? "os", ins, conn } };
   }
+
   if (h === DWF_ROUND_3D_HASH) return { page: "dwf-models", model3d: null, dwOs: { type: "dos", ins: 1, conn: "slip" }, dwWye: { type: "dy45", ins: 1, conn: "slip" }, dwCap: { type: "dpc", ins: 1 }, dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwElbow: { type: "de90", ins: 1, conn: "slip" }, dwMiter: { type: "dmev90", ins: 1, conn: "slip" }, dwBull: { type: "dbt90", ins: 1, conn: "slip" }, dwTee: { type: "dt90", ins: 1, conn: "slip" }, dwCone: { type: "dct90", ins: 1, conn: "slip" }, dwLat: { type: "dl45", ins: 1, conn: "slip" }, dwTap: { type: "dsst90", ins: 1, conn: "slip" }, dwLtap: { type: "dlst45", ins: 1, conn: "slip" }, dwLl: { type: "dot90l", ins: 1, conn: "slip" } };
   if (h === DWF_ROUND_HASH) return { page: "dwf-round" };
   if (h === DW_ROUND_3D_HASH || h.startsWith(`${DW_ROUND_3D_HASH}?`)) {
