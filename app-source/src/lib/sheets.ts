@@ -509,14 +509,14 @@ export const DWF_ROUND_SHEETS = [
 // Double Wall Fittings · Oval: ordered by printed catalog page. Sheet 1 Brent's "Double Wall Oval · Elbows" (D90HB5 /
 // D60HB3 / D45HB3 / D30HB2; printed page 4), with its own 3D model; sheet 2 "Double Wall Oval · Tees and Crosses"
 // (DT90 / DRT90 / DC180 / DRC180; printed page 7), with its own 3D model; sheet 3 "DOUBLE WALL OVAL · Conical Tees and
-// Conical Crosses" (DOCT90 / DORCT90 / DOCC180 / DORCC180; printed page 8), with its own 3D model; sheet 4 "Concentric and Eccentric Reducer" (DCR /
+// Conical Crosses" (DOCT90 / DORCT90 / DOCC180 / DORCC180; printed page 8), with its own 3D model; sheet 4 "Double Wall Oval · Laterals" (DOL45 / DORL45 / DOLC45 / DORLC45; printed page 10), with its own 3D model; sheet 5 "Concentric and Eccentric Reducer" (DCR /
 // DER; printed page 11, with the address banner), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
 // (public/sheets/double-wall-oval-fittings-<n>.webp, listed below, and one page each in the PDF). The PDF is the image on a
 // letter page, pixels unchanged (lossless).
 export const DWF_OVAL_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Oval-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Oval-Fittings.pdf",
-  sizeLabel: "4.0 MB",
+  sizeLabel: "4.6 MB",
 };
 
 export const DWF_OVAL_SHEETS = [
@@ -546,8 +546,17 @@ export const DWF_OVAL_SHEETS = [
   },
   {
     n: 4,
-    title: "Concentric and Eccentric Reducer",
+    title: "Laterals",
     src: `${base}sheets/double-wall-oval-fittings-4.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Oval, Laterals (printed page 10). Each branch is an oval 45 degree branch leaning to the outlet, with 2 inch straight on its short side and a 2 inch collar; 2 inch ends on the main. DOL45, lateral 45 degree: main A by a at both ends, branch B by b on top, L = C x 1.414 + 3 inches as printed (no C on the drawing; read as B). DORL45, reducing lateral 45 degree: main A by a in, branch C by c on top, reducer R to outlet B by b, L = C x 1.414 + 3 inches, R = refer to reducer drawing. DOLC45, lateral cross 45 degree: main A by a at both ends, branch B by b on top and C by c on the bottom, L = B x 1.414 + 3 inches, B greater than C. DORLC45, reducing lateral cross 45 degree: main A by a in, branch C by c on top and D by d on the bottom, reducer R to outlet B by b, L = C x 1.414 + 3 inches, C greater than D, R = refer to reducer drawing. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 5,
+    title: "Concentric and Eccentric Reducer",
+
+    src: `${base}sheets/double-wall-oval-fittings-5.webp`,
     w: 1100,
     h: 1430,
     alt: "Double Wall Oval, Concentric and Eccentric Reducer. DCR, double wall concentric reducer: side view from the large end A by a down to the small end B by b, a 2 inch collar on each end and the reducer length R between; the end view shows the outer flat oval A by a and the inner dashed flat oval B by b. R by reduction A minus B: 1 to 4 inches, R 4; 5 to 8, R 8; 9 to 12, R 12; 13 to 16, R 16. DER, double wall eccentric reducer: the same 2 inch collars, flat along the bottom with the small end B by b offset down. R by reduction A minus B: 1 to 3 inches, R 6; otherwise R equals A minus B times 1.5. Outer shell in blue, inner liner dashed in red.",
