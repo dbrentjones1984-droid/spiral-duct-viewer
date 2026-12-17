@@ -224,16 +224,6 @@ export function FittingsPage({
             </button>
           </li>
         ))}
-        {/* Room for the next fittings (same dashed "coming soon" look as the 3D spot on pages without a model). */}
-        <li
-          role="note"
-          className="flex h-full items-center justify-center rounded-card border-2 border-dashed border-[#8e9bab] bg-surface/60 p-3 text-center font-display text-lg leading-tight text-muted"
-        >
-          <span className="flex flex-col items-center">
-            More fittings
-            <span className="font-sans text-[10px] font-medium tracking-wider uppercase">Coming soon</span>
-          </span>
-        </li>
       </ul>
 
       {model3d && (
@@ -417,15 +407,6 @@ export function OvalFittingsPage({
             </button>
           </li>
         ))}
-        <li
-          role="note"
-          className="flex h-full items-center justify-center rounded-card border-2 border-dashed border-[#8e9bab] bg-surface/60 p-3 text-center font-display text-lg leading-tight text-muted"
-        >
-          <span className="flex flex-col items-center">
-            More fittings
-            <span className="font-sans text-[10px] font-medium tracking-wider uppercase">Coming soon</span>
-          </span>
-        </li>
       </ul>
       {model3d && (
         <Suspense
@@ -628,15 +609,6 @@ export function DoubleWallFittingsPage({
             </button>
           </li>
         ))}
-        <li
-          role="note"
-          className="flex h-full items-center justify-center rounded-card border-2 border-dashed border-[#8e9bab] bg-surface/60 p-3 text-center font-display text-lg leading-tight text-muted"
-        >
-          <span className="flex flex-col items-center">
-            More fittings
-            <span className="font-sans text-[10px] font-medium tracking-wider uppercase">Coming soon</span>
-          </span>
-        </li>
       </ul>
       {model3d && (
         <Suspense
@@ -812,15 +784,6 @@ export function DoubleWallOvalFittingsPage({
             </button>
           </li>
         ))}
-        <li
-          role="note"
-          className="flex h-full items-center justify-center rounded-card border-2 border-dashed border-[#8e9bab] bg-surface/60 p-3 text-center font-display text-lg leading-tight text-muted"
-        >
-          <span className="flex flex-col items-center">
-            More fittings
-            <span className="font-sans text-[10px] font-medium tracking-wider uppercase">Coming soon</span>
-          </span>
-        </li>
       </ul>
       {model3d && (
         <Suspense
