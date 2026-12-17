@@ -42,9 +42,10 @@ export default function App() {
   const [group, setGroup] = useState<HomeButtonId | null>(null);
   const [shape, setShape] = useState<Shape | null>(null);
 
+  const siteKey = route.page === "site" ? route.site : "";
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [route.page]);
+  }, [route.page, siteKey]);
 
   if (route.page === "sw-round") {
     return (
@@ -218,6 +219,7 @@ export default function App() {
     );
   }
   if (route.page === "home") return <HomePage />;
+  if (route.page === "site") return <HomePage key={route.site} page={route.site} />;
   return <CatalogPage group={group} setGroup={setGroup} shape={shape} setShape={setShape} />;
 }
 

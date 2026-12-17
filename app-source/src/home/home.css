@@ -215,3 +215,45 @@
 .hp .foot-grid{grid-template-columns:1fr 1fr;gap:28px 16px}
 .hp .foot-grid>div:first-child,.hp .foot-grid>div:last-child{grid-column:1/-1}
 .hp .rev{padding:20px}}
+
+/* ---- Multi-page website (mockup): inner page header, submittal document cards, location cards, CTA band ---- */
+.hp .page-head{background:var(--grad);color:#fff;padding:44px 0 48px;border-bottom:4px solid var(--frame)}
+.hp .page-head .crumb{margin:0 0 10px;font:600 13px RobotoX,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.hp .page-head .crumb a:hover{text-decoration:underline}
+.hp .page-head .crumb span{margin:0 6px;opacity:.6}
+.hp .page-head h1{margin:0;font:900 clamp(36px,5vw,64px)/1 MontX,"Arial Black",sans-serif;text-transform:uppercase;letter-spacing:.02em;text-shadow:0 2px 8px #0005}
+.hp .page-intro{margin:14px 0 0;font-size:18px;opacity:.92;max-width:760px}
+.hp .products .btns-center{justify-content:center;margin-top:40px}
+.hp .footer a.inline{display:inline;padding:0}
+.hp .about-locs{padding:80px 0;background:#fff}
+.hp .loc-cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:860px;margin:30px auto 0}
+.hp .loc-card{background:var(--soft);border:1px solid #dbe5f3;border-top:4px solid var(--frame);border-radius:4px;padding:26px 28px;text-align:center}
+.hp .loc-card h3{margin:0 0 8px;font:700 24px/1.1 "Barlow C",sans-serif;color:var(--blue);text-transform:uppercase}
+.hp .loc-card p{margin:0;color:var(--muted);font-size:16px}
+.hp .loc-phone{margin-top:26px;font-size:18px;color:var(--blue)}
+.hp .loc-phone a{font-weight:700}
+.hp .doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.hp .doc{background:#fff;display:grid;grid-template-columns:150px 1fr;gap:22px;padding:18px;border-radius:6px;box-shadow:0 6px 18px #033a8e14;border-left:4px solid var(--frame)}
+.hp .doc-thumb{display:block;border:1px solid #dbe5f3;background:#f4f7fb;overflow:hidden;border-radius:3px}
+.hp .doc-thumb img{width:100%;height:100%;object-fit:contain;aspect-ratio:1100/1400}
+.hp .doc-body{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.hp .doc h3{margin:0;font:700 24px/1.1 "Barlow C",sans-serif;color:var(--blue);text-transform:uppercase}
+.hp .doc p{margin:4px 0 16px;color:var(--muted)}
+.hp .doc-btns{display:flex;gap:10px;flex-wrap:wrap}
+.hp .btn.sm-solid,.hp .btn.sm-ghost{padding:11px 16px;font-size:12px}
+.hp .cta-band{background:var(--grad);color:#fff;padding:56px 0}
+.hp .cta-in{display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap}
+.hp .cta-band .h2{color:#fff;margin:0 0 6px;font-size:clamp(26px,3vw,40px)}
+.hp .cta-band p{margin:0;opacity:.92;font-size:17px}
+.hp .cta-band .btns{margin-top:0}
+.hp .btn-light{background:#fff;color:var(--navy)}
+.hp .btn-light:hover{filter:brightness(.94)}
+.hp .btn-outline-light{border:2px solid #fff;color:#fff}
+.hp .btn-outline-light:hover{background:#fff;color:var(--navy)}
+@media (max-width:900px){.hp .doc-grid,.hp .loc-cards{grid-template-columns:1fr}
+.hp .page-head{padding:30px 0 34px}
+.hp .cta-in{justify-content:center;text-align:center}
+.hp .cta-band .btns .btn{flex:1 1 100%}}
+@media (max-width:560px){.hp .doc{grid-template-columns:96px 1fr;gap:14px;padding:12px}
+.hp .doc h3{font-size:20px}
+.hp .doc-btns .btn{flex:1 1 auto;text-align:center}}
