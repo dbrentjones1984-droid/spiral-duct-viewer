@@ -512,13 +512,14 @@ export const DWF_ROUND_SHEETS = [
 // Conical Crosses" (DOCT90 / DORCT90 / DOCC180 / DORCC180; printed page 8), with its own 3D model; sheet 4 "Double Wall Oval · Laterals" (DOL45 / DORL45 / DOLC45 / DORLC45; printed page 10), with its own 3D model; sheet 5 "Concentric and Eccentric Reducer" (DCR /
 // DER; printed page 11, with the address banner), with its own 3D model; sheet 6 "Double Wall Oval · Wye and Reducing Wye"
 // (DY45 / DRY45; printed page 12), with its own 3D model; sheet 7 "Offset and Square to Round Transition"
-// (OS / SQ2RD, printed without a D prefix; printed page 13, banner without a subtitle), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
+// (OS / SQ2RD, printed without a D prefix; printed page 13, banner without a subtitle), with its own 3D model; sheet 8 "Pipe and Fitting Coupling,
+// End Cap, and Start Collar" (PC / FC / OEC / OF / BM, printed without a D prefix; printed page 14), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
 // (public/sheets/double-wall-oval-fittings-<n>.webp, listed below, and one page each in the PDF). The PDF is the image on a
 // letter page, pixels unchanged (lossless).
 export const DWF_OVAL_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Oval-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Oval-Fittings.pdf",
-  sizeLabel: "5.9 MB",
+  sizeLabel: "6.6 MB",
 };
 
 export const DWF_OVAL_SHEETS = [
@@ -578,6 +579,14 @@ export const DWF_OVAL_SHEETS = [
     w: 1100,
     h: 1430,
     alt: "Double Wall Oval, offset and square to round transition (printed page 13, banner with no subtitle). OS, offset: oval A by a at both ends with 2 inch collars, the centreline shifted by the OFFSET, L = A x 2. SQ2RD, square to round transition: rectangular W by H end with a 2 inch end to oval A by a with a 2 inch oval collar; the end view shows W across and H upright around the oval A by a. Table: A minus (largest length H or W minus round diameter): 3 to 8 inches, L 12; 9 to 14, L 18; 15 to 26, L 24; 27 inches and larger, L 36. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 8,
+    title: "Pipe and Fitting Coupling, End Cap, and Start Collar",
+    src: `${base}sheets/double-wall-oval-fittings-8.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Oval, Pipe and Fitting Coupling, End Cap, and Start Collar (printed page 14). PC, pipe coupling, pipe to pipe connections: oval A by a band 2 inches long. FC, fitting coupling, fitting to fitting connections: oval A by a sleeve 2 inches long. OEC, oval end cap: a flat oval A by a disc. OF, oval flange: 1 inch flange, 2 inch deep, 1 inch collar. BM, bell mouth, to order list A: A by a top, 3 inches tall, flared to B by b, B equals A + 4 inches. Outer shell in blue, inner liner dashed in red.",
   },
 ] as const;
 
