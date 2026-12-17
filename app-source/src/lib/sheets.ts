@@ -510,13 +510,14 @@ export const DWF_ROUND_SHEETS = [
 // D60HB3 / D45HB3 / D30HB2; printed page 4), with its own 3D model; sheet 2 "Double Wall Oval · Tees and Crosses"
 // (DT90 / DRT90 / DC180 / DRC180; printed page 7), with its own 3D model; sheet 3 "DOUBLE WALL OVAL · Conical Tees and
 // Conical Crosses" (DOCT90 / DORCT90 / DOCC180 / DORCC180; printed page 8), with its own 3D model; sheet 4 "Double Wall Oval · Laterals" (DOL45 / DORL45 / DOLC45 / DORLC45; printed page 10), with its own 3D model; sheet 5 "Concentric and Eccentric Reducer" (DCR /
-// DER; printed page 11, with the address banner), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
+// DER; printed page 11, with the address banner), with its own 3D model; sheet 6 "Double Wall Oval · Wye and Reducing Wye"
+// (DY45 / DRY45; printed page 12), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
 // (public/sheets/double-wall-oval-fittings-<n>.webp, listed below, and one page each in the PDF). The PDF is the image on a
 // letter page, pixels unchanged (lossless).
 export const DWF_OVAL_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Oval-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Oval-Fittings.pdf",
-  sizeLabel: "4.6 MB",
+  sizeLabel: "5.2 MB",
 };
 
 export const DWF_OVAL_SHEETS = [
@@ -560,6 +561,14 @@ export const DWF_OVAL_SHEETS = [
     w: 1100,
     h: 1430,
     alt: "Double Wall Oval, Concentric and Eccentric Reducer. DCR, double wall concentric reducer: side view from the large end A by a down to the small end B by b, a 2 inch collar on each end and the reducer length R between; the end view shows the outer flat oval A by a and the inner dashed flat oval B by b. R by reduction A minus B: 1 to 4 inches, R 4; 5 to 8, R 8; 9 to 12, R 12; 13 to 16, R 16. DER, double wall eccentric reducer: the same 2 inch collars, flat along the bottom with the small end B by b offset down. R by reduction A minus B: 1 to 3 inches, R 6; otherwise R equals A minus B times 1.5. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 6,
+    title: "Wye and Reducing Wye",
+    src: `${base}sheets/double-wall-oval-fittings-6.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Oval, Wye and Reducing Wye (printed page 12). DY45, wye 45 degree: inlet A by a at the bottom with a 2 inch end, splitting into two A by a branches at 45 degrees each side, each with a 2 inch end. DRY45, reducing wye 45 degree: inlet A by a with a 2 inch end, left branch B by b and right branch C by c, each with a reducer R and a 2 inch end; R = refer to reducer drawing. Outer shell in blue, inner liner dashed in red.",
   },
 ] as const;
 
