@@ -3,7 +3,7 @@ import { Box, ChevronLeft } from "lucide-react";
 import { HEADER_SLOT, HomeButton } from "@/components/home-button";
 import { DuctElbowIcon } from "@/components/duct-elbow-icon";
 import type { CapType, CteeType, LatType, LtapType, RedType, TapType, TeeType, WyeType, OsType, HangerType, GrilleType, OvalBend, OvalElbowType, OvalTeeType, OvalCteeType, OvalLlteeType, OvalLatType, OvalRedType, OvalWyeType, OvalCapType, OvalOsType } from "@/lib/route";
-import type { DwBullType, DwConeType, DwElbowConn, DwLatType, DwTapType, DwLtapType, DwLlType, DwElbowType, DwIns, DwMiterType, DwRedType, DwTeeType, DwCapType, DwWyeType, DwOsType, DwOElbowType, DwOTeeType, DwOConType, DwOLatType, DwOWyeType, DwOOsType } from "@/lib/route";
+import type { DwBullType, DwConeType, DwElbowConn, DwLatType, DwTapType, DwLtapType, DwLlType, DwElbowType, DwIns, DwMiterType, DwRedType, DwTeeType, DwCapType, DwWyeType, DwOsType, DwOElbowType, DwOTeeType, DwOConType, DwOLatType, DwOWyeType, DwOOsType, DwOCapType } from "@/lib/route";
 
 // three.js is only downloaded when a model is opened (it is still precached for offline use).
 const GoredElbow3D = lazy(() => import("@/components/gored-elbow-3d"));
@@ -672,10 +672,11 @@ const DoubleWallOvalConical3D = lazy(() => import("@/components/double-wall-oval
 const DoubleWallOvalLateral3D = lazy(() => import("@/components/double-wall-oval-lateral-3d"));
 const DoubleWallOvalWye3D = lazy(() => import("@/components/double-wall-oval-wye-3d"));
 const DoubleWallOvalOffset3D = lazy(() => import("@/components/double-wall-oval-offset-3d"));
+const DoubleWallOvalCouplings3D = lazy(() => import("@/components/double-wall-oval-couplings-3d"));
 const DoubleWallOvalElbow3D = lazy(() => import("@/components/double-wall-oval-elbow-3d"));
 
 /** Double wall oval fitting models: one card per sheet so far. */
-const DWO_FITTINGS: { id: "elbow" | "tee" | "red" | "con" | "lat" | "wye" | "os"; lateral?: boolean; wye?: boolean; os?: boolean; name: string; text: string; source: string; conical?: boolean }[] = [
+const DWO_FITTINGS: { id: "elbow" | "tee" | "red" | "con" | "lat" | "wye" | "os" | "couplings"; lateral?: boolean; wye?: boolean; os?: boolean; name: string; text: string; source: string; conical?: boolean }[] = [
   {
     id: "elbow",
     name: "Elbows (D90HB5 / D60HB3 / D45HB3 / D30HB2)",
@@ -723,6 +724,12 @@ const DWO_FITTINGS: { id: "elbow" | "tee" | "red" | "con" | "lat" | "wye" | "os"
     os: true,
   },
 
+  {
+    id: "couplings",
+    name: "Pipe & Fitting Coupling, End Cap & Start Collar (PC / FC / OEC / OF / BM)",
+    text: "PC / FC couplings · OEC end cap · OF flange · BM bell mouth · A × a · 2″ couplings",
+    source: "Sheet 8 · Pipe and Fitting Coupling, End Cap, and Start Collar",
+  },
 ] as const;
 
 /**
@@ -738,20 +745,22 @@ export function DoubleWallOvalFittingsPage({
   dwOlat,
   dwOwye,
   dwOos,
+  dwOcap,
   onBack,
   onOpen3d,
   onClose3d,
 }: {
-  model3d: "red" | "elbow" | "tee" | "con" | "lat" | "wye" | "os" | null;
+  model3d: "red" | "elbow" | "tee" | "con" | "lat" | "wye" | "os" | "couplings" | null;
   dwOtee: { type: DwOTeeType; ins: DwIns; conn: DwElbowConn };
   dwOcon: { type: DwOConType; ins: DwIns; conn: DwElbowConn };
   dwOlat: { type: DwOLatType; ins: DwIns; conn: DwElbowConn };
   dwOwye: { type: DwOWyeType; ins: DwIns; conn: DwElbowConn };
   dwOos: { type: DwOOsType; ins: DwIns; conn: DwElbowConn };
+  dwOcap: { type: DwOCapType; ins: DwIns };
   dwOelbow: { type: DwOElbowType; bend: OvalBend; ins: DwIns; conn: DwElbowConn };
   dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn };
   onBack: () => void;
-  onOpen3d: (id: "red" | "elbow" | "tee" | "con" | "lat" | "wye" | "os") => void;
+  onOpen3d: (id: "red" | "elbow" | "tee" | "con" | "lat" | "wye" | "os" | "couplings") => void;
   onClose3d: () => void;
 }) {
   return (
@@ -783,7 +792,7 @@ export function DoubleWallOvalFittingsPage({
           <li key={f.id} className="flex h-full flex-col gap-3 rounded-card border border-[#8e9bab]/60 bg-surface p-3 shadow-[0_2px_10px_rgb(0_28_64/0.12)]">
             <div className="flex items-start gap-3">
               <span className="grid size-20 shrink-0 place-items-center rounded-[0.65rem] bg-paper text-accent ring-1 ring-[#c5d0db]" aria-hidden="true">
-                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} cross={f.id === "tee"} conical={"conical" in f && f.conical} lateral={"lateral" in f && f.lateral} wye={"wye" in f && f.wye} os={"os" in f && f.os} />
+                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} cross={f.id === "tee"} conical={"conical" in f && f.conical} lateral={"lateral" in f && f.lateral} wye={"wye" in f && f.wye} os={"os" in f && f.os} cap={f.id === "couplings"} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="line-clamp-2 font-display text-xl leading-tight text-accent">{f.name}</h2>
@@ -819,6 +828,8 @@ export function DoubleWallOvalFittingsPage({
         >
           {model3d === "tee" ? (
             <DoubleWallOvalTee3D key="dwo-tee" initialType={dwOtee.type} initialIns={dwOtee.ins} initialConn={dwOtee.conn} onClose={onClose3d} />
+          ) : model3d === "couplings" ? (
+            <DoubleWallOvalCouplings3D key="dwo-cap" initialType={dwOcap.type} initialIns={dwOcap.ins} onClose={onClose3d} />
           ) : model3d === "os" ? (
             <DoubleWallOvalOffset3D key="dwo-os" initialType={dwOos.type} initialIns={dwOos.ins} initialConn={dwOos.conn} onClose={onClose3d} />
           ) : model3d === "wye" ? (
