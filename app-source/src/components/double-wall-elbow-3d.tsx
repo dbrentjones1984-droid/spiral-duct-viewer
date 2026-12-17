@@ -19,6 +19,8 @@ import {
   ConeSaddleLoop,
   coneTap,
   coneTapGeo,
+  gridGeo,
+  type ConeTap,
   CRIMP_TAPER,
   crossBody,
   crossTap,
@@ -78,7 +80,7 @@ import {
   STEP_PAUSE_MS,
   type DwMats,
 } from "@/components/double-wall-pipe-3d";
-import { DW_LAT_3D_HASH, DW_LAT_TYPES, dwLatHash, type DwLatType, DW_TAP_3D_HASH, DW_TAP_TYPES, dwTapHash, type DwTapType, DW_LTAP_3D_HASH, DW_LTAP_TYPES, dwLtapHash, type DwLtapType } from "@/lib/route";
+import { DW_LAT_3D_HASH, DW_LAT_TYPES, dwLatHash, type DwLatType, DW_TAP_3D_HASH, DW_TAP_TYPES, dwTapHash, type DwTapType, DW_LTAP_3D_HASH, DW_LTAP_TYPES, dwLtapHash, type DwLtapType, DW_LL_3D_HASH, DW_LL_TYPES, dwLlHash, type DwLlType } from "@/lib/route";
 import { DW_BULL_3D_HASH, DW_BULL_TYPES, DW_CONE_3D_HASH, DW_CONE_TYPES, DW_ELBOW_3D_HASH, DW_ELBOW_TYPES, DW_INS, DW_MITER_3D_HASH, DW_MITER_TYPES, DW_TEE_3D_HASH, DW_TEE_TYPES, dwBullHash, dwConeHash, dwElbowHash, dwMiterHash, dwTeeHash, type DwBullType, type DwConeType, type DwElbowConn, type DwElbowType, type DwIns, type DwMiterType, type DwTeeType } from "@/lib/route";
 import { dwFittingGauge, STOCK_DIAMETERS } from "@/lib/sheets";
 
@@ -172,11 +174,11 @@ type PlayState = "idle" | "playing" | "paused" | "done";
 type ScrewItem = NonNullable<BuiltConnection["screws"]>["items"][number];
 const DEG = Math.PI / 180;
 
-type Kind = DwElbowType | DwMiterType | DwBullType | DwTeeType | DwConeType | DwLatType | DwTapType | DwLtapType;
+type Kind = DwElbowType | DwMiterType | DwBullType | DwTeeType | DwConeType | DwLatType | DwTapType | DwLtapType | DwLlType;
 /** The tees & crosses (sheet 4) and the conical ones (sheet 5): same pickers and rules, straight or cone taps. */
-type CrossKind = DwTeeType | DwConeType | DwLatType | DwTapType | DwLtapType;
+type CrossKind = DwTeeType | DwConeType | DwLatType | DwTapType | DwLtapType | DwLlType;
 /** gored: gores on R = 1.5 x A; miter: two straight legs on a 45° cut; heel: gored + the B collar on top; tee: bullhead tee; cross: tee / cross; cone: conical tee / cross. */
-type Build = "gored" | "miter" | "heel" | "tee" | "cross" | "cone" | "lat" | "tap" | "ltap";
+type Build = "gored" | "miter" | "heel" | "tee" | "cross" | "cone" | "lat" | "tap" | "ltap" | "ll";
 const ELBOW: Record<Kind, { angle: number; pieces: number; name: string; short: string; build: Build; vanes?: boolean; code?: string; sub?: string; saddle?: boolean; cone?: boolean; gap?: number }> = {
   de90: { angle: 90, pieces: 5, name: "Gored 90° Elbow (DE90)", short: "90° 5-piece", build: "gored" },
   de60: { angle: 60, pieces: 3, name: "Gored 60° Elbow (DE60)", short: "60° 3-piece", build: "gored" },
@@ -208,6 +210,11 @@ const ELBOW: Record<Kind, { angle: number; pieces: number; name: string; short: 
   // Lateral taps (sheet 8): DLT45 printed LT45 (the D added per Brent).
   dlst45: { angle: 45, pieces: 0, name: "Lateral Saddle Tap 45° (DLST45)", short: "45° lateral saddle tap", build: "ltap", code: "DLST45", sub: "saddle", saddle: true, gap: 2 },
   dlt45: { angle: 45, pieces: 0, name: "Lateral Tap 45°, No Saddle (DLT45)", short: "45° lateral tap, no saddle", build: "ltap", code: "DLT45", sub: "no saddle", saddle: false, gap: 0 },
+  // Low-loss tees & crosses (sheet 6): codes as printed (the crosses DOT90-L / DORT90-L are printed "TEE 90°").
+  dot90l: { angle: 90, pieces: 0, name: "Low-Loss Tee 90° (DOT90L)", short: "90° low-loss tee", build: "ll", code: "DOT90L" },
+  dort90l: { angle: 90, pieces: 0, name: "Reducing Low-Loss Tee 90° (DORT90L)", short: "90° reducing low-loss tee", build: "ll", code: "DORT90L" },
+  "dot90-l": { angle: 180, pieces: 0, name: "Low-Loss Cross (DOT90-L)", short: "low-loss cross", build: "ll", code: "DOT90-L" },
+  "dort90-l": { angle: 180, pieces: 0, name: "Reducing Low-Loss Cross (DORT90-L)", short: "reducing low-loss cross", build: "ll", code: "DORT90-L" },
 };
 /**
  * Tees & crosses (sheet 4) and conical tees & crosses (sheet 5): the size selects after A, in letter order, with what
@@ -302,16 +309,43 @@ const CROSS: Record<CrossKind, { sizes: readonly { label: string; role: TeeRole;
   dcnt90: { sizes: [{ label: "B · tap", role: "top", def: 8 }], lRule: "", reducing: false },
   dlst45: { sizes: [{ label: "A · tap", role: "top", def: 8 }], lRule: "A × 1.414 + 3″", reducing: false },
   dlt45: { sizes: [{ label: "A · tap", role: "top", def: 8 }], lRule: "A × 1.414", reducing: false },
+  // Low-loss tees & crosses (sheet 6): L = top tap + 7"; crosses bottom up to top (sheet B > C / C > D).
+  dot90l: { sizes: [{ label: "B · tap", role: "top", def: 8 }], lRule: "B + 7″", reducing: false },
+  dort90l: {
+    sizes: [
+      { label: "B · outlet", role: "out", def: 10 },
+      { label: "C · tap", role: "top", def: 8 },
+    ],
+    lRule: "C + 7″",
+    reducing: true,
+  },
+  "dot90-l": {
+    sizes: [
+      { label: "B · top", role: "top", def: 8 },
+      { label: "C · bottom", role: "bottom", def: 6 },
+    ],
+    lRule: "B + 7″",
+    reducing: false,
+  },
+  "dort90-l": {
+    sizes: [
+      { label: "B · outlet", role: "out", def: 10 },
+      { label: "C · top", role: "top", def: 8 },
+      { label: "D · bottom", role: "bottom", def: 6 },
+    ],
+    lRule: "C + 7″",
+    reducing: true,
+  },
 };
-const CROSS_KINDS: readonly CrossKind[] = [...DW_TEE_TYPES, ...DW_CONE_TYPES, ...DW_LAT_TYPES, ...DW_TAP_TYPES, ...DW_LTAP_TYPES];
+const CROSS_KINDS: readonly CrossKind[] = [...DW_TEE_TYPES, ...DW_LL_TYPES, ...DW_CONE_TYPES, ...DW_LAT_TYPES, ...DW_TAP_TYPES, ...DW_LTAP_TYPES];
 const NO_XS: readonly number[] = [];
 /** Largest stock outlet under A (reducing tees / crosses: B < A). */
 const maxOutlet = (a: number) => [...STOCK_DIAMETERS].reverse().find((d) => d < a) ?? STOCK_DIAMETERS[0];
 /** Keep a tee / cross's sizes in range for main A: taps up to A, the outlet under A. */
 const clampCross = (k: CrossKind, a: number, xs: readonly number[]) => {
   const v = CROSS[k].sizes.map((s, i) => Math.min(xs[i] ?? s.def, s.role === "out" ? maxOutlet(a) : Math.max(STOCK_DIAMETERS[0], a - (ELBOW[k].gap ?? 0)))); // a tap never below the smallest stock (P is bumped to fit)
-  // Laterals: the bottom branch up to the top one (sheet B > C / C > D; equal allowed, as single wall).
-  if (ELBOW[k].build === "lat") {
+  // Laterals and low-loss crosses: the bottom branch up to the top one (sheet B > C / C > D; equal allowed, as single wall).
+  if (ELBOW[k].build === "lat" || ELBOW[k].build === "ll") {
     const ti = CROSS[k].sizes.findIndex((s) => s.role === "top");
     const bi = CROSS[k].sizes.findIndex((s) => s.role === "bottom");
     if (bi >= 0) v[bi] = Math.min(v[bi], v[ti]);
@@ -342,6 +376,12 @@ function crossDims(k: CrossKind, A: number, xs: readonly number[], t: number) {
     return { out, top, bottom, Ls, L, Lx, R: reducerLength(A, out) };
   }
   const cone = ELBOW[k].build === "cone";
+  if (ELBOW[k].build === "ll") {
+    // Low-loss: L = top tap + 7" (sheet); made longer where the insulated tap's flared base would not fit (as the cones).
+    const Ls = top + LL_EXTRA;
+    const base = top + 2 * t + 2 * LL_FLARE;
+    return { out, top, bottom, Ls, L: Math.max(Ls, base + 1), Lx: Ls, R: reducerLength(A, out) };
+  }
   const Ls = tap + (cone ? CTEE_EXTRA : TEE_EXTRA);
   const base = tap + 2 * t + (cone ? 2 * CONE_FLARE : 0);
   return { out, top, bottom, Ls, L: Math.max(Ls, base + 1), Lx: Ls, R: reducerLength(A, out) };
@@ -622,6 +662,100 @@ function buildDwCone(A: number, t: number, conn: DwElbowConn, m: ElbowMats, k: D
   return { group, ends, R: 0, OD };
 }
 
+const LL_T = 4; // low-loss tap: T = 4" from the main's outer wall up to its 2" outer collar (sheet)
+const LL_EXTRA = 7; // L = top tap + 7" (sheet)
+const LL_FLARE = 1; // flare each side along the main at the base (the single wall conical rule, assumed*)
+/**
+ * A low-loss tap: round (radius rt) at the collar, height yTop above the main's axis, flaring LL_FLARE each side along
+ * the main as it goes down to the main, on a curve (tangent to the collar at the top, flaring out to the main: the
+ * curved saddle on the sheet). Same ConeTap shape as the cones, so coneBody / ConeSaddleLoop draw its hole and seam.
+ */
+const llTap = (rt: number, yTop: number): ConeTap => ({
+  rt,
+  ax: (y) => {
+    const u = Math.min(1, Math.max(0, (yTop - y) / LL_T));
+    return rt + LL_FLARE * u * u * (3 - 2 * u);
+  },
+});
+
+/** A low-loss tap out of the main (radius rr) on the dir side, from where it meets the main up to |y| = yTop. */
+function llTapGeo(t: ConeTap, rr: number, yTop: number, dir: 1 | -1, radial: number) {
+  const rows = 16;
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const uv: number[] = [];
+  for (let i = 0; i <= rows; i++) {
+    for (let j = 0; j <= radial; j++) {
+      const phi = (j / radial) * Math.PI * 2;
+      const z = t.rt * Math.sin(phi);
+      const y0 = Math.sqrt(Math.max(0, rr * rr - z * z));
+      const y = y0 + ((yTop - y0) * i) / rows;
+      pos.push(t.ax(y) * Math.cos(phi), dir * y, z);
+      nor.push(Math.cos(phi), 0, Math.sin(phi));
+      uv.push(j / radial, (11 + yTop - y) / TEX_LENGTH);
+    }
+  }
+  const g = gridGeo(pos, nor, uv, rows + 1, radial + 1);
+  g.computeVertexNormals();
+  const n = g.getAttribute("normal") as THREE.BufferAttribute;
+  for (let i = 0; i <= rows; i++) {
+    const p = i * (radial + 1);
+    const q = p + radial;
+    const v = new THREE.Vector3(n.getX(p) + n.getX(q), n.getY(p) + n.getY(q), n.getZ(p) + n.getZ(q)).normalize();
+    n.setXYZ(p, v.x, v.y, v.z);
+    n.setXYZ(q, v.x, v.y, v.z);
+  }
+  return g;
+}
+
+/**
+ * Low-loss tee or cross (DOT90L / DORT90L / DOT90-L / DORT90-L), laid out as buildDwCone: the main (outer shell and
+ * liner, open where the taps come in); each tap a curved low-loss flare LL_T (T = 4", sheet) up from the main's outer
+ * wall to its 2" outer collar: outer at tap + 2 x insulation, liner at the tap size, both ending at the collar; the seam
+ * where the outer tap meets the main and one at its collar; the left A end and the right end (reducer to B on the
+ * reducing types). ends[0] is the A inlet on the left, then the right end and the taps; +X out of each.
+ */
+function buildDwLowLoss(A: number, t: number, conn: DwElbowConn, m: ElbowMats, k: DwLlType, xs: readonly number[]) {
+  const group = new THREE.Group();
+  const { out: B, top, bottom, L } = crossDims(k, A, xs, t);
+  const ri = A / 2;
+  const ro = ri + t;
+  const OD = A + 2 * t;
+  const radial = Math.min(144, 64 + Math.round(OD * 4));
+  const yTop = ro + LL_T; // both taps end where the 2" outer collar starts
+  const outerTap = (d: number) => (d ? llTap(d / 2 + t, yTop) : null);
+  const linerTap = (d: number) => (d ? llTap(d / 2, yTop) : null);
+  for (const g of coneBody(ro, L, radial, outerTap(top), outerTap(bottom))) group.add(new THREE.Mesh(g, m.outer.metal));
+  for (const g of coneBody(ri, L, radial, linerTap(top), linerTap(bottom))) group.add(new THREE.Mesh(g, m.liner));
+  const ends = [dwRunEnd(-1, A, A, L, t, conn, m), dwRunEnd(1, A, B, L, t, conn, m)];
+  ends.forEach((f) => group.add(f));
+  const out = conn === "flange" ? COLLAR : COLLAR + STICK_OUT;
+  ([
+    [1, top],
+    [-1, bottom],
+  ] as const).forEach(([dir, d]) => {
+    if (!d) return;
+    const tOD = d + 2 * t;
+    const tr = Math.min(144, 64 + Math.round(tOD * 4));
+    const rib = Math.min(0.34, 0.04 + tOD * 0.012);
+    const ot = outerTap(d)!;
+    group.add(new THREE.Mesh(llTapGeo(ot, ro, yTop, dir, tr), m.outer.metal));
+    group.add(new THREE.Mesh(llTapGeo(linerTap(d)!, ri, yTop, dir, tr), m.liner));
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(new ConeSaddleLoop(ot, ro, rib * 0.35, dir), tr * 2, rib, 8, true), m.outer.seam));
+    const ring = new THREE.TorusGeometry(tOD / 2 + rib * 0.2, rib * 0.8, 8, tr);
+    ring.rotateX(Math.PI / 2);
+    ring.translate(0, dir * yTop, 0);
+    group.add(new THREE.Mesh(ring, m.outer.seam));
+    const f = new THREE.Group();
+    f.position.set(0, dir * (yTop + out), 0);
+    f.quaternion.setFromUnitVectors(X_AXIS, new THREE.Vector3(0, dir, 0));
+    buildEnd(f, d, t, conn, m);
+    group.add(f);
+    ends.push(f);
+  });
+  return { group, ends, R: 0, OD };
+}
+
 /**
  * Lateral or lateral cross (DL45 / DRL45 / DLC45 / DRLC45), as the single wall lateral: the main (outer shell and liner,
  * open where the branches come in) and each 45° branch on one axis from (-outer radius, 0, 0), the outer at branch + 2 x
@@ -818,6 +952,7 @@ function buildDwElbow(A: number, t: number, kind: Kind, conn: DwElbowConn, m: El
   const { angle, pieces, build, vanes } = ELBOW[kind];
   if (build === "cross") return buildDwCross(A, t, conn, m, kind as DwTeeType, xs);
   if (build === "cone") return buildDwCone(A, t, conn, m, kind as DwConeType, xs);
+  if (build === "ll") return buildDwLowLoss(A, t, conn, m, kind as DwLlType, xs);
   if (build === "lat") return buildDwLat(A, t, conn, m, kind as DwLatType, xs);
   if (build === "tap") return buildDwTap(A, t, conn, m, kind as DwTapType, xs);
   if (build === "ltap") return buildDwLtap(A, t, conn, m, kind as DwLtapType, xs);
@@ -891,13 +1026,13 @@ function buildDwElbow(A: number, t: number, kind: Kind, conn: DwElbowConn, m: El
 export default function DoubleWallElbow3D({
   onClose,
   family = "gored",
-  initialType = family === "miter" ? "dmev90" : family === "bullhead" ? "dbt90" : family === "tee" ? "dt90" : family === "conical" ? "dct90" : family === "lateral" ? "dl45" : family === "tap" ? "dsst90" : family === "ltap" ? "dlst45" : "de90",
+  initialType = family === "miter" ? "dmev90" : family === "bullhead" ? "dbt90" : family === "tee" ? "dt90" : family === "conical" ? "dct90" : family === "lateral" ? "dl45" : family === "lowloss" ? "dot90l" : family === "tap" ? "dsst90" : family === "ltap" ? "dlst45" : "de90",
   initialIns = 1,
   initialConn = "slip",
 }: {
   onClose: () => void;
   /** gored: DE90 / DE60 / DE45 / DE30 (sheet 1); miter: DMEV90 / DME90 / D3P90 / D3P90H (sheet 2); bullhead: DBT90 / DBTV90 (sheet 3); tee: DT90 / DRT90 / DC180 / DRC180 (sheet 4); conical: DCT90 / DRCT90 / DCC180 / DRCC180 (sheet 5); lateral: DL45 / DRL45 / DLC45 / DRLC45 (sheet 6). */
-  family?: "gored" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap"; // tap: DSST90 / DCT90 / DST90 / DCT90 (sheet 7); ltap: DLST45 / DLT45 (sheet 8)
+  family?: "gored" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "lowloss" | "tap" | "ltap"; // tap: DSST90 / DCT90 / DST90 / DCT90 (sheet 7); ltap: DLST45 / DLT45 (sheet 8)
   initialType?: Kind;
   initialIns?: DwIns;
   initialConn?: DwElbowConn;
@@ -926,13 +1061,14 @@ export default function DoubleWallElbow3D({
   // Taps: by the tap's size (B / A), not the pipe P they go on.
   const gauge = dwFittingGauge(family === "tap" || family === "ltap" ? (crossXs[kind as CrossKind]?.[0] ?? 8) : diameter);
   const spec = ELBOW[kind];
-  const types: readonly Kind[] = family === "miter" ? DW_MITER_TYPES : family === "bullhead" ? DW_BULL_TYPES : family === "tee" ? DW_TEE_TYPES : family === "conical" ? DW_CONE_TYPES : family === "lateral" ? DW_LAT_TYPES : family === "tap" ? DW_TAP_TYPES : family === "ltap" ? DW_LTAP_TYPES : DW_ELBOW_TYPES;
+  const types: readonly Kind[] = family === "miter" ? DW_MITER_TYPES : family === "bullhead" ? DW_BULL_TYPES : family === "tee" ? DW_TEE_TYPES : family === "conical" ? DW_CONE_TYPES : family === "lateral" ? DW_LAT_TYPES : family === "lowloss" ? DW_LL_TYPES : family === "tap" ? DW_TAP_TYPES : family === "ltap" ? DW_LTAP_TYPES : DW_ELBOW_TYPES;
   const bull = family === "bullhead";
-  const cross = family === "tee" || family === "conical" || family === "lateral" || family === "tap" || family === "ltap";
+  const cross = family === "tee" || family === "conical" || family === "lateral" || family === "lowloss" || family === "tap" || family === "ltap";
   const taps = family === "tap" || family === "ltap";
   const ltaps = family === "ltap";
   const conical = family === "conical";
   const lateral = family === "lateral";
+  const lowloss = family === "lowloss";
   const ck = (cross ? kind : "dt90") as CrossKind;
   const xs = cross ? crossXs[ck] : NO_XS;
   const cd = crossDims(ck, diameter, xs, ins);
@@ -965,6 +1101,8 @@ export default function DoubleWallElbow3D({
       if (location.hash.startsWith(DW_LTAP_3D_HASH)) history.replaceState(history.state, "", location.pathname + location.search + dwLtapHash(kind as DwLtapType, ins, connection));
     } else if (family === "tap") {
       if (location.hash.startsWith(DW_TAP_3D_HASH)) history.replaceState(history.state, "", location.pathname + location.search + dwTapHash(kind as DwTapType, ins, connection));
+    } else if (family === "lowloss") {
+      if (location.hash.startsWith(DW_LL_3D_HASH)) history.replaceState(history.state, "", location.pathname + location.search + dwLlHash(kind as DwLlType, ins, connection));
     } else if (family === "lateral") {
       if (location.hash.startsWith(DW_LAT_3D_HASH)) history.replaceState(history.state, "", location.pathname + location.search + dwLatHash(kind as DwLatType, ins, connection));
     } else if (family === "conical") {
@@ -1276,7 +1414,7 @@ export default function DoubleWallElbow3D({
       // As drawn on the sheet: the bottom end on the left pointing down, the turn going up and to the right (the tee: B
       // left, C right, inlet A at the bottom).
       const elbow = el.group;
-      elbow.rotation.y = ELBOW[k].build === "tee" || ELBOW[k].build === "cross" || ELBOW[k].build === "cone" || ELBOW[k].build === "lat" || ELBOW[k].build === "tap" || ELBOW[k].build === "ltap" ? 0 : Math.PI;
+      elbow.rotation.y = ELBOW[k].build === "tee" || ELBOW[k].build === "cross" || ELBOW[k].build === "cone" || ELBOW[k].build === "ll" || ELBOW[k].build === "lat" || ELBOW[k].build === "tap" || ELBOW[k].build === "ltap" ? 0 : Math.PI;
       elbow.updateMatrixWorld(true);
       elbow.position.sub(new THREE.Box3().setFromObject(elbow).getCenter(new THREE.Vector3()));
       model = new THREE.Group();
@@ -1307,7 +1445,7 @@ export default function DoubleWallElbow3D({
     api.current = {
       set: (d, t, k, c, b, cc, x) => {
         const bld = ELBOW[k].build;
-        const same = bld === "cross" || bld === "cone" || bld === "lat" || bld === "tap" || bld === "ltap" ? x.join() === cur.xs.join() : (b === cur.b && cc === cur.cc) || (bld !== "heel" && bld !== "tee");
+        const same = bld === "cross" || bld === "cone" || bld === "ll" || bld === "lat" || bld === "tap" || bld === "ltap" ? x.join() === cur.xs.join() : (b === cur.b && cc === cur.cc) || (bld !== "heel" && bld !== "tee");
         if (model && d === cur.d && t === cur.t && k === cur.kind && c === cur.c && same) return;
         cur = { d, t, kind: k, c, b, cc, xs: [...x] };
         build();
@@ -1372,7 +1510,7 @@ export default function DoubleWallElbow3D({
   // The bullhead tee's / tee's / cross's captions: the same steps, "tee" or "cross" for "elbow" (a step can be missing for a
   // moment as the connection changes).
   function tee(st: { title: string; text: string } | undefined) {
-    const noun = spec.build === "tap" || spec.build === "ltap" ? "tap" : spec.build === "lat" ? "lateral" : spec.angle === 180 ? "cross" : "tee";
+    const noun = spec.build === "ll" && spec.angle === 180 ? "cross" : spec.build === "tap" || spec.build === "ltap" ? "tap" : spec.build === "lat" ? "lateral" : spec.angle === 180 ? "cross" : "tee";
     return (bull || cross) && st ? { ...st, text: st.text.replace(/elbow/g, noun) } : st;
   }
   function noneText() {
@@ -1385,6 +1523,14 @@ export default function DoubleWallElbow3D({
       const main = k === "dt90" ? `Main A ${diameter}″ straight through, tap B ${cd.top}″ on top` : k === "drt90" ? `${red}, tap C ${cd.top}″ on top` : k === "dc180" ? `Main A ${diameter}″ straight through, tap B ${cd.top}″ on top, tap C ${cd.bottom}″ below` : `${red}, tap D ${cd.top}″ on top, tap C ${cd.bottom}″ below`;
       const l = `L = ${CROSS[k].lRule} = ${cd.Ls}″${k === "drt90" ? " (sheet prints B + 3″)" : ""}${cd.L > cd.Ls ? `, made ${cd.L}″* so the insulated tap fits` : ""}`;
       return `Solid liner. ${main}. ${l}; taps 4″ out*. ${ends}`;
+    }
+    if (spec.build === "ll") {
+      // Low-loss tees & crosses: DOT90-L / DORT90-L are drawn as crosses though the sheet prints "TEE 90°".
+      const k = kind as DwLlType;
+      const red = `A ${diameter}″ in on the left, reducer to B ${cd.out}″ on the right (R ${cd.R}″, reducer sheet)`;
+      const main = k === "dot90l" ? `Main A ${diameter}″ straight through, low-loss tap B ${cd.top}″ on top` : k === "dort90l" ? `${red}, low-loss tap C ${cd.top}″ on top` : k === "dot90-l" ? `Cross (the sheet prints "TEE 90°"): main A ${diameter}″ straight through, low-loss tap B ${cd.top}″ on top, low-loss tap C ${cd.bottom}″ below` : `Reducing cross (the sheet prints "REDUCING TEE 90°"): ${red}, low-loss tap C ${cd.top}″ on top, low-loss tap D ${cd.bottom}″ below`;
+      const l = `L = ${CROSS[k].lRule} = ${cd.Ls}″${cd.L > cd.Ls ? `, made ${cd.L}″* so the insulated tap fits` : ""}`;
+      return `Solid liner. ${main}. ${l}. Each low-loss tap T = 4″ from the main to its collars, flaring 1″ each side* in a curved saddle on the main: ${ends}`;
     }
     if (spec.build === "ltap") {
       const lt = dwLtapL(kind as DwLtapType, cd.top, ins);
@@ -1436,7 +1582,7 @@ export default function DoubleWallElbow3D({
   const label = "text-[11px] font-medium tracking-wide text-muted uppercase";
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-[#eef2f6] to-[#bcc7d3]" role="dialog" aria-modal="true" aria-label={`3D model: double wall round ${family === "miter" ? "mitered elbows" : bull ? "bullhead tees" : conical ? "conical tees and crosses" : lateral ? "laterals" : ltaps ? "lateral taps" : taps ? "straight and conical taps" : cross ? "tees and crosses" : "gored elbows"}`}>
+    <div className="fixed inset-0 z-50 flex flex-col bg-gradient-to-b from-[#eef2f6] to-[#bcc7d3]" role="dialog" aria-modal="true" aria-label={`3D model: double wall round ${family === "miter" ? "mitered elbows" : bull ? "bullhead tees" : conical ? "conical tees and crosses" : lowloss ? "low-loss tees and crosses" : lateral ? "laterals" : ltaps ? "lateral taps" : taps ? "straight and conical taps" : cross ? "tees and crosses" : "gored elbows"}`}>
       <header className="flex items-center gap-2 bg-accent px-3 py-2 text-accent-ink" style={{ paddingTop: "max(0.5rem, env(safe-area-inset-top))" }}>
         <div className="min-w-0 flex-1">
           <p className="font-display text-xl leading-none tracking-wide">3D MODEL</p>
@@ -1570,7 +1716,7 @@ export default function DoubleWallElbow3D({
                 aria-label={`Size ${s.label.replace(" · ", " (")})`}
                 className="btn-raised btn-raised-sm mt-1 h-10 min-w-0 rounded-[0.65rem] px-2 font-display text-lg"
               >
-                {STOCK_DIAMETERS.filter((d) => (s.role === "out" ? d < diameter : d <= diameter - (spec.gap ?? 0)) && !(lateral && s.role === "bottom" && d > cd.top)).map((d) => (
+                {STOCK_DIAMETERS.filter((d) => (s.role === "out" ? d < diameter : d <= diameter - (spec.gap ?? 0)) && !((lateral || lowloss) && s.role === "bottom" && d > cd.top)).map((d) => (
                   <option key={d} value={d}>
                     {d}&Prime;
                   </option>
@@ -1646,7 +1792,7 @@ export default function DoubleWallElbow3D({
                 </b>
               </p>
               <p className="truncate">
-                {gauge} ga outer · {gauge} liner* · {lateral ? <>branches 45°, 2&Prime; straight</> : conical ? <>cones 5&Prime;, base +2&Prime;*</> : <>taps 4&Prime; out*</>}
+                {gauge} ga outer · {gauge} liner* · {lateral ? <>branches 45°, 2&Prime; straight</> : lowloss ? <>low-loss taps T 4&Prime;, base +2&Prime;*</> : conical ? <>cones 5&Prime;, base +2&Prime;*</> : <>taps 4&Prime; out*</>}
               </p>
               <p className="truncate text-muted">
                 * assumed{cd.L > cd.Ls ? <> · sheet L {cd.Ls}&Prime;</> : null}

@@ -387,14 +387,16 @@ export const DW_ROUND_SHEETS = [
 // Double Wall Fittings · Round: Brent's sheets "Gored Elbows" (DE90 / DE60 / DE45 / DE30), "Mitered Elbows" (DMEV90 /
 // DME90 / D3P90 / D3P90H; printed page 5), "Bullhead Tees" (DBT90 / DBTV90; printed page 6), "Tees and Crosses"
 // (DT90 / DRT90 / DC180 / DRC180; printed page 7, with the address banner) and "Conical Tees and Conical Crosses"
-// (DCT90 / DRCT90 / DCC180 / DRCC180; printed page 8, with the address banner) and "Laterals" (DL45 / DRL45 / DLC45 /
+// (DCT90 / DRCT90 / DCC180 / DRCC180; printed page 8, with the address banner) and "Low-Loss Tees and Crosses" (DOT90L / DORT90L /
+// DOT90-L / DORT90-L, the last two drawn as crosses though printed "TEE 90°"; printed page 9, placed before Laterals as in the
+// single wall oval order, with its own 3D model) and "Laterals" (DL45 / DRL45 / DLC45 /
 // DRLC45; printed page 9, with the address banner) and "Straight Taps and Conical Taps" (DSST90 / DCT90 saddle / DST90 / DCT90
 // no saddle; printed page 11, with the address banner) and "Laterals Taps" (DLST45 / DLT45, printed "LT45", shown as DLT45 per Brent; printed page 12) and "Concentric and Eccentric Reducer" (DCR / DER; printed page 13, with the address banner) and "Pipe and Fitting Coupling, End Cap, and Start Collar" (DPC / DFC / DEC; printed page 14; no start collar is drawn) and "Double Wall Round" offset and square to round transition (DOS / DSQ2RD; printed page 16; its L table prints with no rows), each with its own 3D model, kept as sent. More fitting sheets get added here the same way (public/sheets/double-wall-round-fittings-<n>.webp, listed
 // below, and one page each in the PDF). The PDF is the image on a letter page, pixels unchanged (lossless).
 export const DWF_ROUND_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Round-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Round-Fittings.pdf",
-  sizeLabel: "13.8 MB",
+  sizeLabel: "10.0 MB",
 };
 
 export const DWF_ROUND_SHEETS = [
@@ -440,56 +442,64 @@ export const DWF_ROUND_SHEETS = [
   },
   {
     n: 6,
-    title: "Laterals",
+    title: "Low-Loss Tees and Crosses",
     src: `${base}sheets/double-wall-round-fittings-6.webp`,
+    w: 1086,
+    h: 1448,
+    alt: "Double Wall Round, Low-Loss Tees and Crosses (printed page 9). Each tap flares out in a curved low-loss saddle into the main, T = 4 inches from the main up to its 2 inch collar; 2 inch ends on the main. DOT90L, low-loss tee 90 degree: main A by a at both ends with low-loss tap B by b on top, L = B + 7 inches. DORT90L, reducing tee 90 degree: main A by a in, low-loss tap C by c on top, reducer R down to outlet B by b, L = C + 7 inches, T = 4 inches, R = refer to reducer drawing. DOT90-L, printed tee 90 degree but drawn as a cross: main A by a at both ends, low-loss tap B by b on top and C by c on the bottom, L = B + 7 inches, B greater than C, T = 4 inches. DORT90-L, printed reducing tee 90 degree but drawn as a reducing cross: main A by a in, low-loss tap C by c on top and D by d on the bottom, reducer R to outlet B by b, L = C + 7 inches, C greater than D, T = 4 inches, R = refer to reducer drawing. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 7,
+    title: "Laterals",
+    src: `${base}sheets/double-wall-round-fittings-7.webp`,
     w: 1123,
     h: 1401,
     alt: "Double Wall Round, Laterals. Each branch is at 45 degree, with 2 inch straight on its heel and a 2 inch collar; 2 inch ends on the main. DL45, lateral 45 degree: main A at both ends with branch B on top, L = C x 1.414 + 3 inch as printed. DRL45, reducing lateral 45 degree: A in on the left, branch C on top, reducer R down to B on the right, L = C x 1.414 + 3 inch, R = refer to reducer drawing. DLC45, lateral cross 45 degree: A at both ends, branch B on top and branch C on the bottom, L = B x 1.414 + 3 inch, B greater than C. DRLC45, reducing lateral cross 45 degree: A in, branch C on top and branch D on the bottom, reducer R down to B, L = C x 1.414 + 3 inch, C greater than D, R = refer to reducer drawing. Outer shell in blue, inner liner dashed.",
   },
   {
-    n: 7,
+    n: 8,
     title: "Straight Taps and Conical Taps",
-    src: `${base}sheets/double-wall-round-fittings-7.webp`,
+    src: `${base}sheets/double-wall-round-fittings-8.webp`,
     w: 1122,
     h: 1402,
     alt: "Double Wall Round, Straight Taps and Conical Taps. Each tap A sits on top of pipe P, 5 inch tall with a 2 inch collar at the top; to order list B and P (pipe size). DSST90, straight saddle tap 90 degree: a straight collar on a saddle, with a 1 inch dimension at the saddle. DCT90, saddle tap 90 degree: a conical collar on a saddle. DST90, tap 90 degree, saddle not included: a straight collar. DCT90, tap 90 degree, saddle not included: a conical collar. Outer shell in blue, inner liner and pipe dashed in red.",
   },
   {
-    n: 8,
+    n: 9,
     title: "Laterals Taps",
-    src: `${base}sheets/double-wall-round-fittings-8.webp`,
+    src: `${base}sheets/double-wall-round-fittings-9.webp`,
     w: 1123,
     h: 1401,
     alt: "Double Wall Round, Laterals Taps. Each tap leans at 45 degree on pipe P, with a 2 inch outer collar and the inner collar 2 inch beyond it; to order list A and P (pipe size); the tap is labelled C on the drawing. DLST45, lateral saddle tap 45 degree: on a saddle plate, L = C x 1.414 + 3 inch. DLT45, lateral tap 45 degree, saddle not included (printed LT45): L = C x 1.414. Outer shell in blue, inner liner and pipe dashed in red.",
   },
   {
-    n: 9,
+    n: 10,
     title: "Concentric and Eccentric Reducer",
-    src: `${base}sheets/double-wall-round-fittings-9.webp`,
+    src: `${base}sheets/double-wall-round-fittings-10.webp`,
     w: 1101,
     h: 1429,
     alt: "Double Wall Round, Concentric and Eccentric Reducer. DCR, double wall concentric reducer: side view from the large end A down to the small end B, a 2 inch collar on each end and the reducer length R between. R by reduction A minus B: 1 to 4 inches, R 4; 5 to 8, R 8; 9 to 12, R 12; 13 to 16, R 16. DER, double wall eccentric reducer: the same 2 inch collars, flat along the bottom with the small end B offset down. R by reduction A minus B: 1 to 3 inches, R 6; otherwise R equals A minus B times 1.5. Outer shell in blue, inner liner dashed in red.",
   },
   {
-    n: 10,
+    n: 11,
     title: "Pipe and Fitting Coupling, End Cap, and Start Collar",
-    src: `${base}sheets/double-wall-round-fittings-10.webp`,
+    src: `${base}sheets/double-wall-round-fittings-11.webp`,
     w: 1100,
     h: 1430,
     alt: "Double Wall Round, Pipe and Fitting Coupling, End Cap, and Start Collar (no start collar is drawn). DPC, pipe coupling, for pipe to pipe connections: side view of size A, an outer band over a longer inner piece, with a 2 inch dimension from the band's edge to the centre line. DFC, fitting coupling, for fitting to fitting connections: the same, with dashed centre lines. DEC, end cap: a thin disc in side view beside its round end view, both size A.",
   },
   {
-    n: 11,
+    n: 12,
     title: "Wye and Reducing Wye",
-    src: `${base}sheets/double-wall-round-fittings-11.webp`,
+    src: `${base}sheets/double-wall-round-fittings-12.webp`,
     w: 1100,
     h: 1430,
     alt: "Double Wall Round, Wye and Reducing Wye. DY45, wye 45 degree: inlet A at the bottom with a 2 inch end, splitting into two branches at 45 degrees, each branch end A with a 2 inch end. DRY45, reducing wye 45 degree: inlet A with a 2 inch end, two branches at 45 degrees, each with a reducer R and a 2 inch end; R = refer to reducer drawing. Outer shell in blue, inner liner dashed in red.",
   },
   {
-    n: 12,
+    n: 13,
     title: "Offset and Square to Round Transition",
-    src: `${base}sheets/double-wall-round-fittings-12.webp`,
+    src: `${base}sheets/double-wall-round-fittings-13.webp`,
     w: 1100,
     h: 1430,
     alt: "Double Wall Round, Offset and Square to Round Transition. DOS, offset: round A on both ends with 2 inch ends, the second end raised by the OFFSET; L = A times 2. DSQ2RD, square to round transition: rectangular H by W end to round A with a 2 inch end, length L. Table header: A, largest length H or W minus round diameter, and L in inches, with no rows. Outer shell in blue, inner liner dashed in red.",
