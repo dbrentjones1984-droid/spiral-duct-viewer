@@ -498,14 +498,15 @@ export const DWF_ROUND_SHEETS = [
 
 // Double Wall Fittings · Oval: ordered by printed catalog page. Sheet 1 Brent's "Double Wall Oval · Elbows" (D90HB5 /
 // D60HB3 / D45HB3 / D30HB2; printed page 4), with its own 3D model; sheet 2 "Double Wall Oval · Tees and Crosses"
-// (DT90 / DRT90 / DC180 / DRC180; printed page 7), with its own 3D model; sheet 3 "Concentric and Eccentric Reducer" (DCR /
+// (DT90 / DRT90 / DC180 / DRC180; printed page 7), with its own 3D model; sheet 3 "DOUBLE WALL OVAL · Conical Tees and
+// Conical Crosses" (DOCT90 / DORCT90 / DOCC180 / DORCC180; printed page 8), with its own 3D model; sheet 4 "Concentric and Eccentric Reducer" (DCR /
 // DER; printed page 11, with the address banner), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
 // (public/sheets/double-wall-oval-fittings-<n>.webp, listed below, and one page each in the PDF). The PDF is the image on a
 // letter page, pixels unchanged (lossless).
 export const DWF_OVAL_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Oval-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Oval-Fittings.pdf",
-  sizeLabel: "3.0 MB",
+  sizeLabel: "4.0 MB",
 };
 
 export const DWF_OVAL_SHEETS = [
@@ -527,8 +528,16 @@ export const DWF_OVAL_SHEETS = [
   },
   {
     n: 3,
-    title: "Concentric and Eccentric Reducer",
+    title: "Conical Tees and Conical Crosses",
     src: `${base}sheets/double-wall-oval-fittings-3.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Oval, Conical Tees and Conical Crosses (printed page 8). DOCT90, conical tee 90 degree: main A by a on both ends with 2 inch ends, conical tap B by b on top with a 2 inch end, the cone 5 inches tall; L = B + 5 inches. DORCT90, reducing conical tee 90 degree: main A by a in, conical tap C by c on top, reducer R to outlet B by b; L = C + 5 inches; R = refer to reducer drawing. DOCC180, conical cross 180 degree: main A by a both ends, conical tap B by b on top and C by c on the bottom; L = B + 5 inches, B > C. DORCC180, reducing conical cross 180 degree: main A by a in, conical tap C by c on top and D by d on the bottom, reducer R to outlet B by b; L = C + 5 inches, C > D; R = refer to reducer drawing. All ends have 2 inch collars. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 4,
+    title: "Concentric and Eccentric Reducer",
+    src: `${base}sheets/double-wall-oval-fittings-4.webp`,
     w: 1100,
     h: 1430,
     alt: "Double Wall Oval, Concentric and Eccentric Reducer. DCR, double wall concentric reducer: side view from the large end A by a down to the small end B by b, a 2 inch collar on each end and the reducer length R between; the end view shows the outer flat oval A by a and the inner dashed flat oval B by b. R by reduction A minus B: 1 to 4 inches, R 4; 5 to 8, R 8; 9 to 12, R 12; 13 to 16, R 16. DER, double wall eccentric reducer: the same 2 inch collars, flat along the bottom with the small end B by b offset down. R by reduction A minus B: 1 to 3 inches, R 6; otherwise R equals A minus B times 1.5. Outer shell in blue, inner liner dashed in red.",
