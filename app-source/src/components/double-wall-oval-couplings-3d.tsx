@@ -7,7 +7,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { samples, screwCount, screwMesh, screwScale, type BuiltConnection } from "@/components/duct-connections";
 import { shadowTexture, spangleTexture } from "@/components/spiral-pipe-3d";
-import { BEAD, disposeGroup, easeInOut, fiberTexture, SCREW_TURNS, STEP_PAUSE_MS } from "@/components/double-wall-pipe-3d";
+import { BEAD, FLANGE_T, GASKET_T, disposeGroup, easeInOut, fiberTexture, SCREW_TURNS, STEP_PAUSE_MS } from "@/components/double-wall-pipe-3d";
 import { buildCollar, helix, ovalKit, TEX_LENGTH, type Kit, type Mats, type OvalSz } from "@/components/oval-elbow-3d";
 import { DW_INS, DW_OCAP_3D_HASH, DW_OCAP_TYPES, dwOcapHash, type DwIns, type DwOCapType } from "@/lib/route";
 import { OVAL_MAJORS, ovalMinorsFor, ovalSize } from "@/lib/oval-sizes";
@@ -31,7 +31,10 @@ import { dwFittingGauge } from "@/lib/sheets";
  *        collars), dimpled at its centre as the stop, and the 2" outer band, dimpled too.
  *   OEC  one plain oval end cap (Brent: no ring): an oval disc over the whole end with a skirt that slips over the
  *        outer shell, closing outer shell, insulation and liner; seat assumed*.
- *   OF   oval flange (printed): 1" flange width, 2" deep collar, against the oval duct's outer shell* on a wall / plate*.
+ *   OF   oval flange (printed: 1" flange, 2" deep, 1" collar): modelled like the existing Flange connection of the
+ *        DW oval 3D models (double-wall-oval-offset-3d.tsx buildEnd "flange"), in oval form and with no plate (Brent):
+ *        each DW oval duct end capped by one oval flange ring (outer shell and liner run out to it), gasket between,
+ *        screws through both flanges. Flange leg 1" past the outer shell as printed.
  *   BM   bell mouth: A x a top, 3" tall, flared to B x b = A + 4" by a + 4"*, on the oval duct's liner end*.
  */
 
@@ -45,7 +48,6 @@ const OF_DEPTH = 2; // OF collar depth (sheet 2")
 const OF_FLANGE = 1; // OF flange past the collar (sheet 1")
 const BM_H = 3; // BM height (sheet 3")
 const BM_FLARE = 2; // each side: B = A + 4 (sheet), b = a + 4 (assumed)
-const WALL_T = 1; // OF wall / plate thickness (assumed)
 
 type PlayState = "idle" | "playing" | "paused" | "done";
 type ScrewItem = NonNullable<BuiltConnection["screws"]>["items"][number];
@@ -82,10 +84,10 @@ const STEPS: Record<DwOCapType, { title: string; text: string }[]> = {
     { title: "Assembled", text: "One cap closes the whole end: outer shell, insulation and liner. * assumed: the sheet draws the cap but not how it seats" },
   ],
   of: [
-    { title: "Oval Flange · 1″ flange, 2″ collar", text: "Oval flange, shown apart: 1″ flange width, 2″ collar, against a wall* around the oval duct's outer shell*. Press Play." },
-    { title: "1 · Flange on", text: "The flange slides up to the wall, its collar over the duct's outer shell*." },
-    { title: "2 · Screw the flange", text: "Screws go through the 1″ flange into the wall*." },
-    { title: "Assembled", text: "Flange and 2″ collar around the duct. * assumed: the sheet draws the flange but not what it mounts on" },
+    { title: "Oval Flange · 1″ flange", text: "Oval flange, shown apart: two double wall oval duct ends, each capped by one oval flange ring with a 1″ flange leg standing out past the outer shell, gasket between*. Press Play." },
+    { title: "1 · Flanges together", text: "The ends meet flange face to face on the gasket." },
+    { title: "2 · Screw the flanges", text: "Screws go through both flanges and the gasket." },
+    { title: "Assembled", text: "Same as the other double wall oval flanges: one flange per end, gasket, screws. * assumed" },
   ],
   bm: [
     { title: "Bell Mouth · 3″ tall", text: "Bell mouth, shown apart on the oval duct end: A × a top, flared out to B × b (A + 4″ by a + 4″*), 3″ tall, crimped collar*. Press Play." },
@@ -182,7 +184,7 @@ function ovalRowsScrews(kit: Kit, xs: number[], mat: THREE.Material) {
   return { group, items };
 }
 
-/** Screws through a flange into a wall, parallel to the duct, heads facing +X at faceX. */
+/** Screws through the two flange legs and the gasket, parallel to the duct, heads facing +X at faceX. */
 function ovalAxialScrews(kit: Kit, rho: number, faceX: number, mat: THREE.Material) {
   const n = screwCount(kit.eqD);
   const k = screwScale(kit.eqD);
@@ -238,16 +240,6 @@ function ovalFace(kit: Kit, rho: number, x: number, S: number) {
   for (let i = 0; i < fuv.count; i++) fuv.setXY(i, fuv.getX(i) / TEX_LENGTH, fuv.getY(i) / TEX_LENGTH);
   face.translate(x, 0, 0);
   return face;
-}
-
-/** Plate (wall) in a plane across X, x0..x0+t, wA x wa with an oval hole of end radius rho. */
-function ovalWallPlate(kit: Kit, rho: number, wA: number, wa: number, x0: number, t: number, S: number) {
-  const shape = new THREE.Shape([new THREE.Vector2(-wA / 2, -wa / 2), new THREE.Vector2(wA / 2, -wa / 2), new THREE.Vector2(wA / 2, wa / 2), new THREE.Vector2(-wA / 2, wa / 2)]);
-  shape.holes.push(new THREE.Path(kit.outline(rho, S).reverse()));
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false, curveSegments: 1 });
-  geo.rotateY(Math.PI / 2);
-  geo.translate(x0, 0, 0);
-  return geo;
 }
 
 const DEFAULT_SZ: OvalSz = { A: 25, a: 16 };
@@ -609,29 +601,47 @@ export default function DoubleWallOvalCouplings3D({
           { ms: 2200, cap: 2, screws: capS.items },
         ];
       } else if (k === "of") {
-        view = new THREE.Vector3(0.35, 0.3, 1);
-        // Wall / plate at x = -WALL_T..0 with the oval hole; duct from the wall to -X (outer shell to the wall face,
-        // liner 2" past it on the +X side); OF: 1" flange on the wall, 2" collar along +X over the outer shell.
-        const hole = kO.R0 + 0.08;
-        g.add(new THREE.Mesh(ovalWallPlate(kO, hole, inl.A + 2 * t + 8, inl.a + 2 * t + 8, -WALL_T, WALL_T, S), mats.flange));
-        g.add(buildDwOvalPiece(kL, kO, mats, { liner: [-LEN - WALL_T, STICK_OUT], outer: [-LEN - WALL_T, 0], ins: [-LEN - WALL_T, -0.03] }));
-        const col = new THREE.Group();
-        const ft = 0.075;
-        const rOut = kO.R0 + OF_FLANGE;
-        const rIn = kO.R0 + 0.03;
-        col.add(new THREE.Mesh(kO.ring(rOut, rIn, ft, S, uv), part));
-        col.add(new THREE.Mesh(new THREE.TubeGeometry(new kO.Loop(rOut, ft / 2), S, 0.07, 8, true), part));
-        col.add(new THREE.Mesh(kO.shell([0, OF_DEPTH], S, () => rIn + kO.wall, uv), part));
-        col.add(new THREE.Mesh(kO.shell([0, OF_DEPTH], S, () => rIn, uv), part));
-        col.add(new THREE.Mesh(kO.rim(rIn + kO.wall + 0.005, rIn, OF_DEPTH, S), part));
-        col.position.x = gap;
-        const fS = ovalAxialScrews(kO, kO.R0 + OF_FLANGE / 2, ft, screwMat);
-        g.add(col, fS.group);
+        view = new THREE.Vector3(0.55, 0.32, 1);
+        // As the existing DW oval Flange connection: each duct end capped by one oval flange ring (plain collars behind
+        // it, liner and outer shell out to the ring), gasket between, screws. OF flange leg 1" (printed).
+        const ft = FLANGE_T;
+        const gt = GASKET_T;
+        const rfo = kO.R0 + OF_FLANGE;
+        const rri = kL.R0 - kL.wall * 0.5;
+        const apart = 4;
+        const cappedEnd = (dir: 1 | -1) => {
+          const e = new THREE.Group();
+          const body = buildDwOvalPiece(kL, kO, mats, dir < 0 ? { liner: [-LEN - 2, -ft], outer: [-LEN - 2, -ft], ins: [-LEN - 2, -ft] } : { liner: [ft, LEN + 2], outer: [ft, LEN + 2], ins: [ft, LEN + 2] });
+          e.add(body);
+          const oc = buildCollar(kO, "plain", mats.outer, ribOf(kO) * 0.8, S);
+          const ic = buildCollar(kL, "plain", mats.collar, ribOf(kL) * 0.8, S);
+          const ring = new THREE.Mesh(kO.ring(rfo, rri, ft, S, uv), flangeMat);
+          if (dir < 0) {
+            oc.position.x = -ft;
+            ic.position.x = -ft;
+            ring.position.x = -ft;
+          } else {
+            oc.rotation.y = Math.PI;
+            ic.rotation.y = Math.PI;
+            oc.position.x = ft;
+            ic.position.x = ft;
+          }
+          e.add(oc, ic, ring);
+          return e;
+        };
+        const left = cappedEnd(-1);
+        left.position.x = -gt / 2 - apart / 2;
+        const right = cappedEnd(1);
+        right.position.x = gt / 2 + ft + apart / 2;
+        const gasket = new THREE.Mesh(kO.ring(rfo - 0.03, rri + 0.02, gt, S, uv), gasketMat);
+        gasket.position.x = apart / 2 - gt / 2;
+        const fS = ovalAxialScrews(kO, (kO.R0 + rfo) / 2, gt / 2 + ft, screwMat);
+        g.add(left, right, gasket, fS.group);
         allScrews = [...fS.items];
         steps = [
-          { ms: 1900, cap: 1, moves: [move(col, -gap)] },
+          { ms: 1900, cap: 1, moves: [move(left, apart / 2), move(right, -apart / 2), move(gasket, -apart / 2)] },
           { ...pause, cap: 2 },
-          { ms: 2200, cap: 2, screws: fS.items },
+          { ms: 2400, cap: 2, screws: fS.items },
         ];
       } else {
         // BM bell mouth standing up (+X -> up): flare x 0..2 from B x b to A x a, bead, crimped collar to x = 3.
@@ -873,7 +883,7 @@ export default function DoubleWallOvalCouplings3D({
         <div className="min-w-0 flex-1 text-[11px] leading-snug whitespace-nowrap text-ink" data-testid="dw-readout">
           <p className="truncate">
             <b className="font-semibold">
-              {kind === "bm" ? `${A}×${minor} → ${A + 4}×${minor + 4}* · 3″` : kind === "of" ? `${A}×${minor} · 1″ flange · 2″ collar` : `${A}×${minor} · ${spec.word}`}
+              {kind === "bm" ? `${A}×${minor} → ${A + 4}×${minor + 4}* · 3″` : kind === "of" ? `${A}×${minor} · 1″ flange` : `${A}×${minor} · ${spec.word}`}
             </b>
           </p>
           <p className="truncate">OD {A + 2 * ins}×{minor + 2 * ins}*</p>
