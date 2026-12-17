@@ -511,13 +511,14 @@ export const DWF_ROUND_SHEETS = [
 // (DT90 / DRT90 / DC180 / DRC180; printed page 7), with its own 3D model; sheet 3 "DOUBLE WALL OVAL · Conical Tees and
 // Conical Crosses" (DOCT90 / DORCT90 / DOCC180 / DORCC180; printed page 8), with its own 3D model; sheet 4 "Double Wall Oval · Laterals" (DOL45 / DORL45 / DOLC45 / DORLC45; printed page 10), with its own 3D model; sheet 5 "Concentric and Eccentric Reducer" (DCR /
 // DER; printed page 11, with the address banner), with its own 3D model; sheet 6 "Double Wall Oval · Wye and Reducing Wye"
-// (DY45 / DRY45; printed page 12), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
+// (DY45 / DRY45; printed page 12), with its own 3D model; sheet 7 "Offset and Square to Round Transition"
+// (OS / SQ2RD, printed without a D prefix; printed page 13, banner without a subtitle), with its own 3D model. All kept as sent. More oval fitting sheets get added here the same way
 // (public/sheets/double-wall-oval-fittings-<n>.webp, listed below, and one page each in the PDF). The PDF is the image on a
 // letter page, pixels unchanged (lossless).
 export const DWF_OVAL_PDF = {
   href: `${base}docs/Spiral-Systems-Double-Wall-Oval-Fittings.pdf`,
   fileName: "Spiral-Systems-Double-Wall-Oval-Fittings.pdf",
-  sizeLabel: "5.2 MB",
+  sizeLabel: "5.9 MB",
 };
 
 export const DWF_OVAL_SHEETS = [
@@ -569,6 +570,14 @@ export const DWF_OVAL_SHEETS = [
     w: 1100,
     h: 1430,
     alt: "Double Wall Oval, Wye and Reducing Wye (printed page 12). DY45, wye 45 degree: inlet A by a at the bottom with a 2 inch end, splitting into two A by a branches at 45 degrees each side, each with a 2 inch end. DRY45, reducing wye 45 degree: inlet A by a with a 2 inch end, left branch B by b and right branch C by c, each with a reducer R and a 2 inch end; R = refer to reducer drawing. Outer shell in blue, inner liner dashed in red.",
+  },
+  {
+    n: 7,
+    title: "Offset and Square to Round Transition",
+    src: `${base}sheets/double-wall-oval-fittings-7.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Double Wall Oval, offset and square to round transition (printed page 13, banner with no subtitle). OS, offset: oval A by a at both ends with 2 inch collars, the centreline shifted by the OFFSET, L = A x 2. SQ2RD, square to round transition: rectangular W by H end with a 2 inch end to oval A by a with a 2 inch oval collar; the end view shows W across and H upright around the oval A by a. Table: A minus (largest length H or W minus round diameter): 3 to 8 inches, L 12; 9 to 14, L 18; 15 to 26, L 24; 27 inches and larger, L 36. Outer shell in blue, inner liner dashed in red.",
   },
 ] as const;
 
