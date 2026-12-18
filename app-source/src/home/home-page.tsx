@@ -53,8 +53,8 @@ function AppLink({ to, className, children, ariaLabel, current }: { to: string; 
 const NAV: { page: SitePage; to: string; label: string }[] = [
   { page: "home", to: SITE_HOME_HASH, label: "Home" },
   { page: "products", to: SITE_PRODUCTS_HASH, label: "Products" },
-  { page: "about", to: SITE_ABOUT_HASH, label: "About" },
   { page: "submittals", to: SITE_SUBMITTALS_HASH, label: "Submittals" },
+  { page: "about", to: SITE_ABOUT_HASH, label: "About" },
   { page: "contact", to: SITE_CONTACT_HASH, label: "Contact" },
 ];
 
@@ -257,10 +257,10 @@ function SiteLayout({ page, children, footer = false }: { page: SitePage; childr
           <div>
             <h4>COMPANY</h4>
             <AppLink to={SITE_HOME_HASH}>Home</AppLink>
-            <AppLink to={SITE_ABOUT_HASH}>About</AppLink>
-            <AppLink to={CATALOG_HASH}>Catalog</AppLink>
             <AppLink to={SITE_SUBMITTALS_HASH}>Submittals</AppLink>
+            <AppLink to={SITE_ABOUT_HASH}>About</AppLink>
             <AppLink to={SITE_CONTACT_HASH}>Contact</AppLink>
+            <AppLink to={CATALOG_HASH}>Catalog</AppLink>
           </div>
           <div>
             <h4>PRODUCTS</h4>
