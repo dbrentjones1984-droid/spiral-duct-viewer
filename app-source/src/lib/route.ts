@@ -114,6 +114,7 @@ import { useEffect, useState } from "react";
  */
 export type Route =
   | { page: "home" }
+  | { page: "site"; site: SitePage }
   | { page: "catalog" }
   | { page: "sw-round"; model3d: boolean }
   | { page: "sw-oval"; model3d: boolean }
@@ -258,6 +259,13 @@ export type OvalBend = (typeof OVAL_BENDS)[number];
 
 /** Catalog home (the four tabs). The app's start page ("" / no hash) is the homepage. */
 export const CATALOG_HASH = "#/catalog";
+/** Spiral Systems website pages (mockup: the one-page homepage split into five pages). Home is "" / "#/" as before. */
+export type SitePage = "home" | "products" | "about" | "submittals" | "contact";
+export const SITE_HOME_HASH = "#/";
+export const SITE_PRODUCTS_HASH = "#/products";
+export const SITE_ABOUT_HASH = "#/about";
+export const SITE_SUBMITTALS_HASH = "#/submittals";
+export const SITE_CONTACT_HASH = "#/contact";
 export const SW_ROUND_HASH = "#/single-wall/round";
 export const SW_ROUND_3D_HASH = "#/single-wall/round/3d";
 export const SW_OVAL_HASH = "#/single-wall/oval";
@@ -490,6 +498,11 @@ export const ovalOsHash = (t: OvalOsType = "os") => (t !== "os" ? `${SWFO_OS_3D_
 function parse(hash: string): Route {
   const h = hash.replace(/\/+$/, "");
   if (h === CATALOG_HASH) return { page: "catalog" };
+  if (h === SITE_PRODUCTS_HASH) return { page: "site", site: "products" };
+  if (h === SITE_ABOUT_HASH) return { page: "site", site: "about" };
+  if (h === SITE_SUBMITTALS_HASH) return { page: "site", site: "submittals" };
+  if (h === SITE_CONTACT_HASH) return { page: "site", site: "contact" };
+  if (h === "" || h === "#") return { page: "home" };
   if (h === SW_ROUND_3D_HASH) return { page: "sw-round", model3d: true };
   if (h === SW_ROUND_HASH) return { page: "sw-round", model3d: false };
   if (h === SW_OVAL_3D_HASH) return { page: "sw-oval", model3d: true };
