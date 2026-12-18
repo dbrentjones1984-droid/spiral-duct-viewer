@@ -58,16 +58,14 @@ const NAV: { page: SitePage; to: string; label: string }[] = [
   { page: "contact", to: SITE_CONTACT_HASH, label: "Contact" },
 ];
 
-/** Products grid: the product lines, each linked to its catalog page (Manifolding / Custom Fabrication to Contact). */
-const CARDS: { to: string; img: string | null; ph?: string; title: string; text: string; more: string }[] = [
+/** Products grid: the six product lines, each linked to its catalog page. */
+const CARDS: { to: string; img: string; title: string; text: string; more: string }[] = [
   { to: SW_ROUND_HASH, img: "r_sw_round.webp", title: "Single Wall Round", text: "Galvanized spiral pipe with stock gauges by diameter.", more: "VIEW IN CATALOG →" },
   { to: SW_OVAL_HASH, img: "r_sw_oval.webp", title: "Single Wall Oval", text: "Flat oval spiral duct with nominal sizes and gauge chart.", more: "VIEW IN CATALOG →" },
   { to: DW_ROUND_HASH, img: "r_dw_round.webp", title: "Double Wall Round", text: "Insulated inner and outer wall pipe, solid or perforated liner.", more: "VIEW IN CATALOG →" },
   { to: DWF_OVAL_HASH, img: "r_oval_elbow.webp", title: "Double Wall Oval", text: "Double wall oval fittings: elbows, tees, laterals, wyes, reducers and more.", more: "VIEW IN CATALOG →" },
   { to: SWF_ROUND_HASH, img: "r_sw_tee.webp", title: "Fittings", text: "Elbows, tees, laterals, wyes, reducers, taps, caps and more, round and oval.", more: "VIEW IN CATALOG →" },
-  { to: SITE_CONTACT_HASH, img: null, ph: "[Manifolding photo placeholder]", title: "Manifolding", text: "Manifold assemblies built to your layout.", more: "REQUEST A QUOTE →" },
   { to: SWF_HANGER_3D_HASH, img: "r_hanger.webp", title: "Accessories", text: "Hangers and other accessories for a complete install.", more: "VIEW IN CATALOG →" },
-  { to: SITE_CONTACT_HASH, img: null, ph: "[Custom fabrication photo placeholder]", title: "Custom Fabrication", text: "Special sizes and fittings made to your drawings.", more: "REQUEST A QUOTE →" },
 ];
 
 function ProductCards({ cards }: { cards: typeof CARDS }) {
@@ -75,15 +73,9 @@ function ProductCards({ cards }: { cards: typeof CARDS }) {
     <div className="cards">
       {cards.map((c) => (
         <AppLink key={c.title} to={c.to} className="card">
-          {c.img ? (
-            <div className="card-img">
-              <img src={`${BASE}home/img/${c.img}`} alt="" />
-            </div>
-          ) : (
-            <div className="card-img card-ph">
-              <span>{c.ph}</span>
-            </div>
-          )}
+          <div className="card-img">
+            <img src={`${BASE}home/img/${c.img}`} alt="" />
+          </div>
           <h3>{c.title}</h3>
           <p>{c.text}</p>
           <span className="more">{c.more}</span>
@@ -188,7 +180,7 @@ function PageHead({ title, intro }: { title: string; intro: string }) {
   );
 }
 
-function SiteLayout({ page, children }: { page: SitePage; children: ReactNode }) {
+function SiteLayout({ page, children, footer = false }: { page: SitePage; children: ReactNode; footer?: boolean }) {
   const [navOpen, setNavOpen] = useState(false);
   // Close the phone menu whenever the page changes.
   useEffect(() => setNavOpen(false), [page]);
@@ -252,7 +244,8 @@ function SiteLayout({ page, children }: { page: SitePage; children: ReactNode })
 
       <main>{children}</main>
 
-      {/* Footer */}
+      {/* Footer (Brent's redlines: only on the Contact page) */}
+      {footer && (
       <footer className="footer">
         <div className="wrap foot-grid">
           <div>
@@ -273,11 +266,10 @@ function SiteLayout({ page, children }: { page: SitePage; children: ReactNode })
             <h4>PRODUCTS</h4>
             <AppLink to={SW_ROUND_HASH}>Single Wall Round</AppLink>
             <AppLink to={SW_OVAL_HASH}>Single Wall Oval</AppLink>
-            <AppLink to={DW_ROUND_HASH}>Double Wall</AppLink>
+            <AppLink to={DW_ROUND_HASH}>Double Wall Round</AppLink>
+            <AppLink to={DWF_OVAL_HASH}>Double Wall Oval</AppLink>
             <AppLink to={SWF_ROUND_HASH}>Fittings</AppLink>
-            <AppLink to={SITE_PRODUCTS_HASH}>Manifolding</AppLink>
             <AppLink to={SWF_HANGER_3D_HASH}>Accessories</AppLink>
-            <AppLink to={SITE_PRODUCTS_HASH}>Custom Fabrication</AppLink>
             <AppLink to={SITE_PRODUCTS_HASH}>All Products</AppLink>
           </div>
           <div>
@@ -299,6 +291,7 @@ function SiteLayout({ page, children }: { page: SitePage; children: ReactNode })
         </div>
         <div className="copy">© 2026 Spiral Systems Incorporated · All Rights Reserved</div>
       </footer>
+      )}
 
       {/* Mobile sticky call bar */}
       <div className="callbar">
@@ -332,7 +325,7 @@ export function HomePage({ page = "home" }: { page?: SitePage }) {
   if (page === "products") return <SiteLayout page={page}><ProductsPage /></SiteLayout>;
   if (page === "about") return <SiteLayout page={page}><AboutPage /></SiteLayout>;
   if (page === "submittals") return <SiteLayout page={page}><SubmittalsPage /></SiteLayout>;
-  if (page === "contact") return <SiteLayout page={page}><ContactPage /></SiteLayout>;
+  if (page === "contact") return <SiteLayout page={page} footer><ContactPage /></SiteLayout>;
   return (
     <SiteLayout page="home">
       {/* Hero (load-screen look) */}
@@ -390,44 +383,6 @@ export function HomePage({ page = "home" }: { page?: SitePage }) {
       {/* Quick highlights */}
       <FactsBand />
       <FeaturesBand />
-
-      {/* Brief product overview */}
-      <section className="products">
-        <div className="wrap">
-          <div className="sec-head">
-            <div>
-              <p className="eyebrow">OUR PRODUCTS</p>
-              <h2 className="h2">
-                Spiral Pipe, Fittings
-                <br />
-                &amp; Accessories
-              </h2>
-            </div>
-            <p className="sec-intro">Every product line is in our online catalog, with spec sheets and interactive 3D models you can open right on your phone.</p>
-          </div>
-          <ProductCards cards={CARDS.filter((c) => ["Single Wall Round", "Single Wall Oval", "Double Wall Round", "Fittings", "Double Wall Oval", "Accessories"].includes(c.title))} />
-          <div className="center btns btns-center">
-            <AppLink to={SITE_PRODUCTS_HASH} className="btn btn-primary btn-lg">View All Products</AppLink>
-            <AppLink to={CATALOG_HASH} className="btn btn-ghost btn-lg">Open the Full Catalog</AppLink>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials (placeholder) */}
-      <section className="reviews">
-        <div className="wrap">
-          <p className="eyebrow center-t">WHAT CUSTOMERS SAY</p>
-          <h2 className="h2 center-t">Customer Testimonials</h2>
-          <div className="rev-grid">
-            {[0, 1, 2].map((i) => (
-              <div className="rev" key={i}>
-                <p className="q">“[Testimonial placeholder: quote from a contractor or customer.]”</p>
-                <p className="who">[Name, Company]</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <ContactCta />
     </SiteLayout>
@@ -518,8 +473,6 @@ function AboutPage() {
           </p>
         </div>
       </section>
-      <FactsBand />
-      <FeaturesBand />
       <ContactCta />
     </>
   );
