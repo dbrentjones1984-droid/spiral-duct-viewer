@@ -589,7 +589,7 @@ export function DoubleWallFittingsPage({
           <li key={f.id} className="flex h-full flex-col gap-3 rounded-card border border-[#8e9bab]/60 bg-surface p-3 shadow-[0_2px_10px_rgb(0_28_64/0.12)]">
             <div className="flex items-start gap-3">
               <span className="grid size-20 shrink-0 place-items-center rounded-[0.65rem] bg-paper text-accent ring-1 ring-[#c5d0db]" aria-hidden="true">
-                <DuctElbowIcon className="h-12 w-auto" gores={f.id === "elbow"} miter={f.id === "miter"} tee={f.id === "bullhead"} cross={f.id === "tee" || f.id === "conical"} conical={f.id === "conical"} lateral={f.id === "lateral"} lowLoss={f.id === "lowloss"} tap={f.id === "tap"} ltap={f.id === "ltap"} red={f.id === "reducer"} cap={f.id === "couplings"} wye={f.id === "wye"} os={f.id === "offset"} />
+                <DuctElbowIcon className="h-12 w-auto" gores={f.id === "elbow"} miter={f.id === "miter"} tee={f.id === "bullhead"} cross={f.id === "tee" || f.id === "conical" || f.id === "lowloss"} conical={f.id === "conical"} lateral={f.id === "lateral"} lowLoss={f.id === "lowloss"} tap={f.id === "tap"} ltap={f.id === "ltap"} red={f.id === "reducer"} cap={f.id === "couplings"} wye={f.id === "wye"} os={f.id === "offset"} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="line-clamp-2 font-display text-xl leading-tight text-accent">{f.name}</h2>
@@ -764,7 +764,7 @@ export function DoubleWallOvalFittingsPage({
           <li key={f.id} className="flex h-full flex-col gap-3 rounded-card border border-[#8e9bab]/60 bg-surface p-3 shadow-[0_2px_10px_rgb(0_28_64/0.12)]">
             <div className="flex items-start gap-3">
               <span className="grid size-20 shrink-0 place-items-center rounded-[0.65rem] bg-paper text-accent ring-1 ring-[#c5d0db]" aria-hidden="true">
-                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} cross={f.id === "tee"} conical={"conical" in f && f.conical} lateral={"lateral" in f && f.lateral} wye={"wye" in f && f.wye} os={"os" in f && f.os} cap={f.id === "couplings"} />
+                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} cross={f.id === "tee" || f.id === "con"} conical={"conical" in f && f.conical} lateral={"lateral" in f && f.lateral} wye={"wye" in f && f.wye} os={"os" in f && f.os} cap={f.id === "couplings"} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="line-clamp-2 font-display text-xl leading-tight text-accent">{f.name}</h2>
