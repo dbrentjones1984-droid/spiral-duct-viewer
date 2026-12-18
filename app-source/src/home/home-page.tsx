@@ -308,7 +308,7 @@ function ContactCta() {
       <div className="wrap cta-in">
         <div>
           <h2 className="h2">Need Pricing, Submittals or Help With a Job?</h2>
-          <p>Send us your sizes and quantities, or call {PHONE}.</p>
+          <p>Send us your sizes and quantities, or call <a className="cta-phone" href={TEL}>{PHONE}</a>.</p>
         </div>
         <div className="btns">
           <AppLink to={SITE_CONTACT_HASH} className="btn btn-light">Request a Quote</AppLink>
@@ -374,7 +374,7 @@ export function HomePage({ page = "home" }: { page?: SitePage }) {
             <p>
               Phone
               <br />
-              {PHONE}
+              <a className="addr-phone" href={TEL}>{PHONE}</a>
             </p>
           </div>
         </div>
