@@ -646,9 +646,10 @@ const DoubleWallOvalWye3D = lazy(() => import("@/components/double-wall-oval-wye
 const DoubleWallOvalOffset3D = lazy(() => import("@/components/double-wall-oval-offset-3d"));
 const DoubleWallOvalCouplings3D = lazy(() => import("@/components/double-wall-oval-couplings-3d"));
 const DoubleWallOvalElbow3D = lazy(() => import("@/components/double-wall-oval-elbow-3d"));
+const DoubleWallOvalMiter3D = lazy(() => import("@/components/double-wall-oval-miter-3d"));
 
 /** Double wall oval fitting models: one card per sheet so far. */
-const DWO_FITTINGS: { id: "elbow" | "tee" | "red" | "con" | "lat" | "wye" | "os" | "couplings"; lateral?: boolean; wye?: boolean; os?: boolean; name: string; text: string; source: string; conical?: boolean }[] = [
+const DWO_FITTINGS: { id: "elbow" | "miter" | "tee" | "red" | "con" | "lat" | "wye" | "os" | "couplings"; lateral?: boolean; wye?: boolean; os?: boolean; name: string; text: string; source: string; conical?: boolean }[] = [
   {
     id: "elbow",
     name: "Elbows (D90HB5 / D60HB3 / D45HB3 / D30HB2)",
@@ -656,43 +657,49 @@ const DWO_FITTINGS: { id: "elbow" | "tee" | "red" | "con" | "lat" | "wye" | "os"
     source: "Sheet 1 · Elbows",
   },
   {
+    id: "miter",
+    name: "Mitered Elbows (02PV90 H / 02PV90 E)",
+    text: "90° 2-piece mitered elbow with turning vanes · hard bend A × a or easy bend a × A · 2″ ends",
+    source: "Sheet 2 · Mitered Elbows",
+  },
+  {
     id: "tee",
     name: "Tees & Crosses (DT90 / DRT90 / DC180 / DRC180)",
     text: "Tee and cross 90° / 180°, reducing types · main A × a · oval taps* · 2″ ends",
-    source: "Sheet 2 · Tees and Crosses",
+    source: "Sheet 3 · Tees and Crosses",
   },
   {
     id: "con",
     name: "Conical Tees & Conical Crosses (DOCT90 / DORCT90 / DOCC180 / DORCC180)",
     text: "Conical tee and cross 90° / 180°, reducing types · main A × a · conical oval taps · 2″ ends",
-    source: "Sheet 3 · Conical Tees and Conical Crosses",
+    source: "Sheet 4 · Conical Tees and Conical Crosses",
     conical: true,
   },
   {
     id: "lat",
     name: "Laterals (DOL45 / DORL45 / DOLC45 / DORLC45)",
     text: "Lateral and lateral cross 45°, reducing types · main A × a · oval 45° branches · 2″ ends",
-    source: "Sheet 4 · Laterals",
+    source: "Sheet 5 · Laterals",
     lateral: true,
   },
   {
     id: "red",
     name: "Reducers (DCR / DER)",
     text: "Concentric and eccentric reducer · A × a to B × b · R by A − B · 2″ collars",
-    source: "Sheet 5 · Concentric and Eccentric Reducer",
+    source: "Sheet 6 · Concentric and Eccentric Reducer",
   },
   {
     id: "wye",
     name: "Wye & Reducing Wye (DY45 / DRY45)",
     text: "Wye 45°, reducing wye · inlet A × a · two 45° oval branches · 2″ ends",
-    source: "Sheet 6 · Wye and Reducing Wye",
+    source: "Sheet 7 · Wye and Reducing Wye",
     wye: true,
   },
   {
     id: "os",
     name: "Offset & Square to Round Transition (OS / SQ2RD)",
     text: "Double wall oval offset (L = A × 2) · square to oval transition · A × a · 2″ ends",
-    source: "Sheet 7 · Offset and Square to Round Transition",
+    source: "Sheet 8 · Offset and Square to Round Transition",
     os: true,
   },
 
@@ -700,7 +707,7 @@ const DWO_FITTINGS: { id: "elbow" | "tee" | "red" | "con" | "lat" | "wye" | "os"
     id: "couplings",
     name: "Pipe & Fitting Coupling, End Cap & Start Collar (PC / FC / OEC / OF / BM)",
     text: "PC / FC couplings · OEC end cap · OF flange · BM bell mouth · A × a · 2″ couplings",
-    source: "Sheet 8 · Pipe and Fitting Coupling, End Cap, and Start Collar",
+    source: "Sheet 9 · Pipe and Fitting Coupling, End Cap, and Start Collar",
   },
 ] as const;
 
@@ -712,6 +719,7 @@ export function DoubleWallOvalFittingsPage({
   model3d,
   dwRed,
   dwOelbow,
+  dwOmiter,
   dwOtee,
   dwOcon,
   dwOlat,
@@ -722,7 +730,8 @@ export function DoubleWallOvalFittingsPage({
   onOpen3d,
   onClose3d,
 }: {
-  model3d: "red" | "elbow" | "tee" | "con" | "lat" | "wye" | "os" | "couplings" | null;
+  model3d: "red" | "elbow" | "miter" | "tee" | "con" | "lat" | "wye" | "os" | "couplings" | null;
+  dwOmiter: { bend: OvalBend; ins: DwIns; conn: DwElbowConn };
   dwOtee: { type: DwOTeeType; ins: DwIns; conn: DwElbowConn };
   dwOcon: { type: DwOConType; ins: DwIns; conn: DwElbowConn };
   dwOlat: { type: DwOLatType; ins: DwIns; conn: DwElbowConn };
@@ -732,7 +741,7 @@ export function DoubleWallOvalFittingsPage({
   dwOelbow: { type: DwOElbowType; bend: OvalBend; ins: DwIns; conn: DwElbowConn };
   dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn };
   onBack: () => void;
-  onOpen3d: (id: "red" | "elbow" | "tee" | "con" | "lat" | "wye" | "os" | "couplings") => void;
+  onOpen3d: (id: "red" | "elbow" | "miter" | "tee" | "con" | "lat" | "wye" | "os" | "couplings") => void;
   onClose3d: () => void;
 }) {
   return (
@@ -764,7 +773,7 @@ export function DoubleWallOvalFittingsPage({
           <li key={f.id} className="flex h-full flex-col gap-3 rounded-card border border-[#8e9bab]/60 bg-surface p-3 shadow-[0_2px_10px_rgb(0_28_64/0.12)]">
             <div className="flex items-start gap-3">
               <span className="grid size-20 shrink-0 place-items-center rounded-[0.65rem] bg-paper text-accent ring-1 ring-[#c5d0db]" aria-hidden="true">
-                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} cross={f.id === "tee" || f.id === "con"} conical={"conical" in f && f.conical} lateral={"lateral" in f && f.lateral} wye={"wye" in f && f.wye} os={"os" in f && f.os} cap={f.id === "couplings"} />
+                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} miter={f.id === "miter"} cross={f.id === "tee" || f.id === "con"} conical={"conical" in f && f.conical} lateral={"lateral" in f && f.lateral} wye={"wye" in f && f.wye} os={"os" in f && f.os} cap={f.id === "couplings"} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="line-clamp-2 font-display text-xl leading-tight text-accent">{f.name}</h2>
@@ -801,6 +810,8 @@ export function DoubleWallOvalFittingsPage({
             <DoubleWallOvalLateral3D key="dwo-lat" initialType={dwOlat.type} initialIns={dwOlat.ins} initialConn={dwOlat.conn} onClose={onClose3d} />
           ) : model3d === "con" ? (
             <DoubleWallOvalConical3D key="dwo-con" initialType={dwOcon.type} initialIns={dwOcon.ins} initialConn={dwOcon.conn} onClose={onClose3d} />
+          ) : model3d === "miter" ? (
+            <DoubleWallOvalMiter3D key="dwo-miter" initialBend={dwOmiter.bend} initialIns={dwOmiter.ins} initialConn={dwOmiter.conn} onClose={onClose3d} />
           ) : model3d === "elbow" ? (
             <DoubleWallOvalElbow3D key="dwo-elbow" initialType={dwOelbow.type} initialBend={dwOelbow.bend} initialIns={dwOelbow.ins} initialConn={dwOelbow.conn} onClose={onClose3d} />
           ) : (
