@@ -469,52 +469,46 @@ const DW_FITTINGS = [
     source: "Sheet 5 · Conical Tees and Conical Crosses",
   },
   {
-    id: "lowloss",
-    name: "Low-Loss Tees & Crosses (DOT90L / DORT90L / DOT90-L / DORT90-L)",
-    text: "Low-loss curved taps, T = 4″ · L = tap + 7″ · reducing options · DOT90-L / DORT90-L drawn as crosses",
-    source: "Sheet 6 · Low-Loss Tees and Crosses",
-  },
-  {
     id: "lateral",
     name: "Laterals (DL45 / DRL45 / DLC45 / DRLC45)",
     text: "45° laterals and lateral crosses · L = branch × 1.414 + 3″ · reducing options",
-    source: "Sheet 7 · Laterals",
+    source: "Sheet 6 · Laterals",
   },
   {
     id: "tap",
     name: "Straight & Conical Taps (DSST90 / DCT90 / DST90 / DCT90)",
     text: "90° taps on pipe P, 5″ tall · saddle or no saddle · straight or conical",
-    source: "Sheet 8 · Straight Taps and Conical Taps",
+    source: "Sheet 7 · Straight Taps and Conical Taps",
   },
   {
     id: "ltap",
     name: "Lateral Taps (DLST45 / DLT45)",
     text: "45° taps on pipe P · saddle (L = A × 1.414 + 3″) or no saddle (L = A × 1.414)",
-    source: "Sheet 9 · Laterals Taps",
+    source: "Sheet 8 · Laterals Taps",
   },
   {
     id: "reducer",
     name: "Reducers (DCR / DER)",
     text: "Concentric and eccentric reducer · A to B · R by A − B · 2″ collars",
-    source: "Sheet 10 · Concentric and Eccentric Reducer",
+    source: "Sheet 9 · Concentric and Eccentric Reducer",
   },
   {
     id: "couplings",
     name: "Couplings & End Cap (DPC / DFC / DEC)",
     text: "Pipe coupling, fitting coupling, end cap · one size A · inner and outer parts",
-    source: "Sheet 11 · Pipe and Fitting Coupling, End Cap",
+    source: "Sheet 10 · Pipe and Fitting Coupling, End Cap",
   },
   {
     id: "wye",
     name: "Wye & Reducing Wye (DY45 / DRY45)",
     text: "Wye 45° and reducing wye 45° · two 45° branches off inlet A · R on each branch",
-    source: "Sheet 12 · Wye and Reducing Wye",
+    source: "Sheet 11 · Wye and Reducing Wye",
   },
   {
     id: "offset",
     name: "Offset & Square to Round (DOS / DSQ2RD)",
     text: "Offset (L = A × 2) and square to round transition · H × W to round A",
-    source: "Sheet 13 · Offset and Square to Round Transition",
+    source: "Sheet 12 · Offset and Square to Round Transition",
   },
 ] as const;
 
@@ -589,7 +583,7 @@ export function DoubleWallFittingsPage({
           <li key={f.id} className="flex h-full flex-col gap-3 rounded-card border border-[#8e9bab]/60 bg-surface p-3 shadow-[0_2px_10px_rgb(0_28_64/0.12)]">
             <div className="flex items-start gap-3">
               <span className="grid size-20 shrink-0 place-items-center rounded-[0.65rem] bg-paper text-accent ring-1 ring-[#c5d0db]" aria-hidden="true">
-                <DuctElbowIcon className="h-12 w-auto" gores={f.id === "elbow"} miter={f.id === "miter"} tee={f.id === "bullhead"} cross={f.id === "tee" || f.id === "conical" || f.id === "lowloss"} conical={f.id === "conical"} lateral={f.id === "lateral"} lowLoss={f.id === "lowloss"} tap={f.id === "tap"} ltap={f.id === "ltap"} red={f.id === "reducer"} cap={f.id === "couplings"} wye={f.id === "wye"} os={f.id === "offset"} />
+                <DuctElbowIcon className="h-12 w-auto" gores={f.id === "elbow"} miter={f.id === "miter"} tee={f.id === "bullhead"} cross={f.id === "tee" || f.id === "conical"} conical={f.id === "conical"} lateral={f.id === "lateral"} tap={f.id === "tap"} ltap={f.id === "ltap"} red={f.id === "reducer"} cap={f.id === "couplings"} wye={f.id === "wye"} os={f.id === "offset"} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="line-clamp-2 font-display text-xl leading-tight text-accent">{f.name}</h2>
@@ -647,9 +641,10 @@ const DoubleWallOvalOffset3D = lazy(() => import("@/components/double-wall-oval-
 const DoubleWallOvalCouplings3D = lazy(() => import("@/components/double-wall-oval-couplings-3d"));
 const DoubleWallOvalElbow3D = lazy(() => import("@/components/double-wall-oval-elbow-3d"));
 const DoubleWallOvalMiter3D = lazy(() => import("@/components/double-wall-oval-miter-3d"));
+const DoubleWallOvalLowLoss3D = lazy(() => import("@/components/double-wall-oval-lowloss-3d"));
 
 /** Double wall oval fitting models: one card per sheet so far. */
-const DWO_FITTINGS: { id: "elbow" | "miter" | "tee" | "red" | "con" | "lat" | "wye" | "os" | "couplings"; lateral?: boolean; wye?: boolean; os?: boolean; name: string; text: string; source: string; conical?: boolean }[] = [
+const DWO_FITTINGS: { id: "elbow" | "miter" | "tee" | "red" | "con" | "ll" | "lat" | "wye" | "os" | "couplings"; lateral?: boolean; wye?: boolean; os?: boolean; name: string; text: string; source: string; conical?: boolean }[] = [
   {
     id: "elbow",
     name: "Elbows (D90HB5 / D60HB3 / D45HB3 / D30HB2)",
@@ -676,30 +671,36 @@ const DWO_FITTINGS: { id: "elbow" | "miter" | "tee" | "red" | "con" | "lat" | "w
     conical: true,
   },
   {
+    id: "ll",
+    name: "Low-Loss Tees & Crosses (DOT90L / DORT90L / DOT90-L / DORT90-L)",
+    text: "Low-loss curved oval taps, T = 4″ · L = tap + 7″ · reducing options · DOT90-L / DORT90-L drawn as crosses",
+    source: "Sheet 5 · Low-Loss Tees and Crosses",
+  },
+  {
     id: "lat",
     name: "Laterals (DOL45 / DORL45 / DOLC45 / DORLC45)",
     text: "Lateral and lateral cross 45°, reducing types · main A × a · oval 45° branches · 2″ ends",
-    source: "Sheet 5 · Laterals",
+    source: "Sheet 6 · Laterals",
     lateral: true,
   },
   {
     id: "red",
     name: "Reducers (DCR / DER)",
     text: "Concentric and eccentric reducer · A × a to B × b · R by A − B · 2″ collars",
-    source: "Sheet 6 · Concentric and Eccentric Reducer",
+    source: "Sheet 7 · Concentric and Eccentric Reducer",
   },
   {
     id: "wye",
     name: "Wye & Reducing Wye (DY45 / DRY45)",
     text: "Wye 45°, reducing wye · inlet A × a · two 45° oval branches · 2″ ends",
-    source: "Sheet 7 · Wye and Reducing Wye",
+    source: "Sheet 8 · Wye and Reducing Wye",
     wye: true,
   },
   {
     id: "os",
     name: "Offset & Square to Round Transition (OS / SQ2RD)",
     text: "Double wall oval offset (L = A × 2) · square to oval transition · A × a · 2″ ends",
-    source: "Sheet 8 · Offset and Square to Round Transition",
+    source: "Sheet 9 · Offset and Square to Round Transition",
     os: true,
   },
 
@@ -707,7 +708,7 @@ const DWO_FITTINGS: { id: "elbow" | "miter" | "tee" | "red" | "con" | "lat" | "w
     id: "couplings",
     name: "Pipe & Fitting Coupling, End Cap & Start Collar (PC / FC / OEC / OF / BM)",
     text: "PC / FC couplings · OEC end cap · OF flange · BM bell mouth · A × a · 2″ couplings",
-    source: "Sheet 9 · Pipe and Fitting Coupling, End Cap, and Start Collar",
+    source: "Sheet 10 · Pipe and Fitting Coupling, End Cap, and Start Collar",
   },
 ] as const;
 
@@ -722,6 +723,7 @@ export function DoubleWallOvalFittingsPage({
   dwOmiter,
   dwOtee,
   dwOcon,
+  dwOll,
   dwOlat,
   dwOwye,
   dwOos,
@@ -730,10 +732,11 @@ export function DoubleWallOvalFittingsPage({
   onOpen3d,
   onClose3d,
 }: {
-  model3d: "red" | "elbow" | "miter" | "tee" | "con" | "lat" | "wye" | "os" | "couplings" | null;
+  model3d: "red" | "elbow" | "miter" | "tee" | "con" | "ll" | "lat" | "wye" | "os" | "couplings" | null;
   dwOmiter: { bend: OvalBend; ins: DwIns; conn: DwElbowConn };
   dwOtee: { type: DwOTeeType; ins: DwIns; conn: DwElbowConn };
   dwOcon: { type: DwOConType; ins: DwIns; conn: DwElbowConn };
+  dwOll: { type: DwLlType; ins: DwIns; conn: DwElbowConn };
   dwOlat: { type: DwOLatType; ins: DwIns; conn: DwElbowConn };
   dwOwye: { type: DwOWyeType; ins: DwIns; conn: DwElbowConn };
   dwOos: { type: DwOOsType; ins: DwIns; conn: DwElbowConn };
@@ -741,7 +744,7 @@ export function DoubleWallOvalFittingsPage({
   dwOelbow: { type: DwOElbowType; bend: OvalBend; ins: DwIns; conn: DwElbowConn };
   dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn };
   onBack: () => void;
-  onOpen3d: (id: "red" | "elbow" | "miter" | "tee" | "con" | "lat" | "wye" | "os" | "couplings") => void;
+  onOpen3d: (id: "red" | "elbow" | "miter" | "tee" | "con" | "ll" | "lat" | "wye" | "os" | "couplings") => void;
   onClose3d: () => void;
 }) {
   return (
@@ -773,7 +776,7 @@ export function DoubleWallOvalFittingsPage({
           <li key={f.id} className="flex h-full flex-col gap-3 rounded-card border border-[#8e9bab]/60 bg-surface p-3 shadow-[0_2px_10px_rgb(0_28_64/0.12)]">
             <div className="flex items-start gap-3">
               <span className="grid size-20 shrink-0 place-items-center rounded-[0.65rem] bg-paper text-accent ring-1 ring-[#c5d0db]" aria-hidden="true">
-                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} miter={f.id === "miter"} cross={f.id === "tee" || f.id === "con"} conical={"conical" in f && f.conical} lateral={"lateral" in f && f.lateral} wye={"wye" in f && f.wye} os={"os" in f && f.os} cap={f.id === "couplings"} />
+                <DuctElbowIcon className="h-12 w-auto" red={f.id === "red"} gores={f.id === "elbow"} miter={f.id === "miter"} cross={f.id === "tee" || f.id === "con" || f.id === "ll"} lowLoss={f.id === "ll"} conical={"conical" in f && f.conical} lateral={"lateral" in f && f.lateral} wye={"wye" in f && f.wye} os={"os" in f && f.os} cap={f.id === "couplings"} />
               </span>
               <div className="min-w-0 flex-1">
                 <h2 className="line-clamp-2 font-display text-xl leading-tight text-accent">{f.name}</h2>
@@ -808,6 +811,8 @@ export function DoubleWallOvalFittingsPage({
             <DoubleWallOvalWye3D key="dwo-wye" initialType={dwOwye.type} initialIns={dwOwye.ins} initialConn={dwOwye.conn} onClose={onClose3d} />
           ) : model3d === "lat" ? (
             <DoubleWallOvalLateral3D key="dwo-lat" initialType={dwOlat.type} initialIns={dwOlat.ins} initialConn={dwOlat.conn} onClose={onClose3d} />
+          ) : model3d === "ll" ? (
+            <DoubleWallOvalLowLoss3D key="dwo-ll" initialType={dwOll.type} initialIns={dwOll.ins} initialConn={dwOll.conn} onClose={onClose3d} />
           ) : model3d === "con" ? (
             <DoubleWallOvalConical3D key="dwo-con" initialType={dwOcon.type} initialIns={dwOcon.ins} initialConn={dwOcon.conn} onClose={onClose3d} />
           ) : model3d === "miter" ? (
