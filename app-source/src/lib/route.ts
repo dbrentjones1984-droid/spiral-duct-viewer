@@ -59,6 +59,8 @@ import { useEffect, useState } from "react";
  *   "#/single-wall-fittings/oval/3d/offset?type=sq2rd"   ... opened on that type (os or sq2rd)
  *                                             and bend (hard or easy)
  *   "#/double-wall/round"      Double Wall Duct · Round catalog sheets (sheet 1, Stock Pipe and Fittings construction; sheets 2-3, gauge tables)
+ *   "#/double-wall/oval"        Double Wall Duct · Oval catalog sheets (sheets 1-2, gauge charts; sheet 3, spiral / long-seam pipe)
+ *   "#/double-wall/oval/3d"     same, with the double wall oval duct 3D model open on top; ?type=, ins=, conn= as the round model, pipe=longseam
  *   "#/double-wall/round/3d"   same, with the double wall spiral pipe 3D model open on top (Solid / Solid, 1" insulation);
  *   "#/double-wall/round/3d?type=sp&ins=2&conn=flange"   ... opened on that type (ss = Solid / Solid, sp = Solid / Perforated),
  *                                             insulation thickness (1, 2 or 3 inch) and connection (coupling = default,
@@ -122,6 +124,7 @@ export type Route =
   | { page: "sw-round"; model3d: boolean }
   | { page: "sw-oval"; model3d: boolean }
   | { page: "dw-round"; model3d: boolean; dwType: DwType; dwIns: DwIns; dwConn: DwConn }
+  | { page: "dw-oval"; model3d: boolean; dwType: DwType; dwIns: DwIns; dwConn: DwConn; dwPipe: DwOvalPipe }
   | { page: "dwf-round" }
   | { page: "dwf-models"; model3d: "elbow" | "miter" | "bullhead" | "tee" | "conical" | "lateral" | "tap" | "ltap" | "lowloss" | "reducer" | "couplings" | "wye" | "offset" | null; dwOs: { type: DwOsType; ins: DwIns; conn: DwElbowConn }; dwWye: { type: DwWyeType; ins: DwIns; conn: DwElbowConn }; dwCap: { type: DwCapType; ins: DwIns }; dwRed: { type: DwRedType; ins: DwIns; conn: DwElbowConn }; dwElbow: { type: DwElbowType; ins: DwIns; conn: DwElbowConn }; dwMiter: { type: DwMiterType; ins: DwIns; conn: DwElbowConn }; dwBull: { type: DwBullType; ins: DwIns; conn: DwElbowConn }; dwTee: { type: DwTeeType; ins: DwIns; conn: DwElbowConn }; dwCone: { type: DwConeType; ins: DwIns; conn: DwElbowConn }; dwLat: { type: DwLatType; ins: DwIns; conn: DwElbowConn }; dwTap: { type: DwTapType; ins: DwIns; conn: DwElbowConn }; dwLtap: { type: DwLtapType; ins: DwIns; conn: DwElbowConn }; dwLl: { type: DwLlType; ins: DwIns; conn: DwElbowConn } }
   | { page: "dwf-oval" }
@@ -279,6 +282,15 @@ export const DW_ROUND_3D_HASH = "#/double-wall/round/3d";
 export const dwRoundHash = (t: DwType = "ss", ins: DwIns = 1, conn: DwConn = "coupling") => {
   const q = [t !== "ss" ? `type=${t}` : "", ins !== 1 ? `ins=${ins}` : "", conn !== "coupling" ? `conn=${conn}` : ""].filter(Boolean).join("&");
   return q ? `${DW_ROUND_3D_HASH}?${q}` : DW_ROUND_3D_HASH;
+};
+export const DW_OVAL_HASH = "#/double-wall/oval";
+export const DW_OVAL_3D_HASH = "#/double-wall/oval/3d";
+export const DW_OVAL_PIPES = ["spiral", "longseam"] as const;
+export type DwOvalPipe = (typeof DW_OVAL_PIPES)[number];
+/** Deep link to the double wall oval duct model (defaults left out: spiral pipe, Solid / Solid, 1" insulation, coupling). */
+export const dwOvalHash = (t: DwType = "ss", ins: DwIns = 1, conn: DwConn = "coupling", pipe: DwOvalPipe = "spiral") => {
+  const q = [t !== "ss" ? `type=${t}` : "", ins !== 1 ? `ins=${ins}` : "", conn !== "coupling" ? `conn=${conn}` : "", pipe !== "spiral" ? `pipe=${pipe}` : ""].filter(Boolean).join("&");
+  return q ? `${DW_OVAL_3D_HASH}?${q}` : DW_OVAL_3D_HASH;
 };
 export const DWF_ROUND_HASH = "#/double-wall-fittings/round";
 export const DWF_ROUND_3D_HASH = "#/double-wall-fittings/round/3d";
@@ -523,6 +535,7 @@ function parse(hash: string): Route {
   if (h === SW_OVAL_3D_HASH) return { page: "sw-oval", model3d: true };
   if (h === SW_OVAL_HASH) return { page: "sw-oval", model3d: false };
   if (h === DW_ROUND_HASH) return { page: "dw-round", model3d: false, dwType: "ss", dwIns: 1, dwConn: "coupling" };
+  if (h === DW_OVAL_HASH) return { page: "dw-oval", model3d: false, dwType: "ss", dwIns: 1, dwConn: "coupling", dwPipe: "spiral" };
   {
     // Double wall fittings models: the gored elbows, the mitered elbows, the bullhead tees, the tees & crosses or
     // the conical tees & crosses or the laterals, type / insulation / connection from the query.
@@ -638,6 +651,14 @@ function parse(hash: string): Route {
 
   if (h === DWF_ROUND_3D_HASH) return { page: "dwf-models", model3d: null, dwOs: { type: "dos", ins: 1, conn: "slip" }, dwWye: { type: "dy45", ins: 1, conn: "slip" }, dwCap: { type: "dpc", ins: 1 }, dwRed: { type: "dcr", ins: 1, conn: "slip" }, dwElbow: { type: "de90", ins: 1, conn: "slip" }, dwMiter: { type: "dmev90", ins: 1, conn: "slip" }, dwBull: { type: "dbt90", ins: 1, conn: "slip" }, dwTee: { type: "dt90", ins: 1, conn: "slip" }, dwCone: { type: "dct90", ins: 1, conn: "slip" }, dwLat: { type: "dl45", ins: 1, conn: "slip" }, dwTap: { type: "dsst90", ins: 1, conn: "slip" }, dwLtap: { type: "dlst45", ins: 1, conn: "slip" }, dwLl: { type: "dot90l", ins: 1, conn: "slip" } };
   if (h === DWF_ROUND_HASH) return { page: "dwf-round" };
+  if (h === DW_OVAL_3D_HASH || h.startsWith(`${DW_OVAL_3D_HASH}?`)) {
+    const q = new URLSearchParams(h.slice(DW_OVAL_3D_HASH.length + 1));
+    const t = q.get("type")?.toLowerCase();
+    const ins = Number(q.get("ins")?.replace(/[^0-9]/g, ""));
+    const conn = q.get("conn")?.toLowerCase();
+    const pipe = q.get("pipe")?.toLowerCase();
+    return { page: "dw-oval", model3d: true, dwType: DW_TYPES.find((x) => x === t) ?? "ss", dwIns: DW_INS.find((x) => x === ins) ?? 1, dwConn: DW_CONNS.find((x) => x === conn) ?? "coupling", dwPipe: DW_OVAL_PIPES.find((x) => x === pipe) ?? "spiral" };
+  }
   if (h === DW_ROUND_3D_HASH || h.startsWith(`${DW_ROUND_3D_HASH}?`)) {
     const q = new URLSearchParams(h.slice(DW_ROUND_3D_HASH.length + 1));
     const t = q.get("type")?.toLowerCase();

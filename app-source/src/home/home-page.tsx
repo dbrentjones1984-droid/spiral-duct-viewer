@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import "./home.css";
 import {
   CATALOG_HASH,
+  DW_OVAL_HASH,
   DW_ROUND_HASH,
   DWF_OVAL_HASH,
   DWF_ROUND_HASH,
@@ -18,7 +19,7 @@ import {
   SWF_ROUND_HASH,
   type SitePage,
 } from "@/lib/route";
-import { DW_ROUND_PDF, DW_ROUND_SHEETS, DWF_OVAL_PDF, DWF_OVAL_SHEETS, DWF_ROUND_PDF, DWF_ROUND_SHEETS, SUBMITTAL_SHEETS, SW_OVAL_PDF, SW_OVAL_SHEETS, SW_ROUND_PDF, SW_ROUND_SHEETS, SWF_OVAL_PDF, SWF_OVAL_SHEETS, SWF_ROUND_PDF, SWF_ROUND_SHEETS } from "@/lib/sheets";
+import { DW_OVAL_PDF, DW_OVAL_SHEETS, DW_ROUND_PDF, DW_ROUND_SHEETS, DWF_OVAL_PDF, DWF_OVAL_SHEETS, DWF_ROUND_PDF, DWF_ROUND_SHEETS, SUBMITTAL_SHEETS, SW_OVAL_PDF, SW_OVAL_SHEETS, SW_ROUND_PDF, SW_ROUND_SHEETS, SWF_OVAL_PDF, SWF_OVAL_SHEETS, SWF_ROUND_PDF, SWF_ROUND_SHEETS } from "@/lib/sheets";
 
 /*
  * Spiral Systems website, split into five pages (mockup): Home (#/ or empty hash), Products (#/products), About (#/about),
@@ -484,6 +485,7 @@ const CATALOG_DOCS: { title: string; kind: string; to: string; pdf: { href: stri
   { title: "Single Wall Round Fittings", kind: `Fittings · sheets 1-${SWF_ROUND_SHEETS.length}`, to: SWF_ROUND_HASH, pdf: SWF_ROUND_PDF, img: "sheets/single-wall-round-fittings-1.webp" },
   { title: "Single Wall Oval Fittings", kind: `Fittings · sheets 1-${SWF_OVAL_SHEETS.length}`, to: SWF_OVAL_HASH, pdf: SWF_OVAL_PDF, img: "sheets/single-wall-oval-fittings-1.webp" },
   { title: "Double Wall Round Duct", kind: `Spiral pipe · sheets 1-${DW_ROUND_SHEETS.length}`, to: DW_ROUND_HASH, pdf: DW_ROUND_PDF, img: "sheets/double-wall-round-1.webp" },
+  { title: "Double Wall Oval Duct", kind: `Spiral pipe · sheets 1-${DW_OVAL_SHEETS.length}`, to: DW_OVAL_HASH, pdf: DW_OVAL_PDF, img: "sheets/double-wall-oval-1.webp" },
   { title: "Double Wall Round Fittings", kind: `Fittings · sheets 1-${DWF_ROUND_SHEETS.length}`, to: DWF_ROUND_HASH, pdf: DWF_ROUND_PDF, img: "sheets/double-wall-round-fittings-1.webp" },
   { title: "Double Wall Oval Fittings", kind: `Fittings · sheets 1-${DWF_OVAL_SHEETS.length}`, to: DWF_OVAL_HASH, pdf: DWF_OVAL_PDF, img: "sheets/double-wall-oval-fittings-1.webp" },
 ];

@@ -333,6 +333,39 @@ export const DW_ROUND_PDF = {
   sizeLabel: "7.5 MB",
 };
 
+export const DW_OVAL_SHEETS = [
+  {
+    n: 1,
+    title: "Nominal I.D. Sizes · Gauge Chart",
+    src: `${base}sheets/double-wall-oval-1.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Sheet 1, Double Wall Oval, Nominal I.D. Sizes Gauge Chart (positive pressure, 1996 SMACNA): initial spiral diameter by oval nominal major axis (8 to 60 inch; 24 gauge 8 to 17, 22 gauge 18 to 22, 20 gauge 23 to 46, 18 gauge 48 to 60) and minor axis (4 to 30 inch).",
+  },
+  {
+    n: 2,
+    title: "Actual I.D. Sizes · Gauge Chart",
+    src: `${base}sheets/double-wall-oval-2.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Sheet 2, Double Wall Oval, Actual I.D. Sizes Gauge Chart (positive pressure, 1996 SMACNA): initial spiral diameter by oval actual major axis (decimal sizes) and minor axis (4 to 30 inch), 24/22/20/18 gauge.",
+  },
+  {
+    n: 3,
+    title: "Spiral Pipe / Long-Seam Pipe",
+    src: `${base}sheets/double-wall-oval-3.webp`,
+    w: 1100,
+    h: 1430,
+    alt: "Sheet 3, Double Wall Oval, Spiral Pipe / Long-Seam Pipe: spiral oval pipe, standard length 10'-0″, and long-seam oval pipe, standard length 5'-0″, each marked A x a and L, with the inner liner dashed.",
+  },
+] as const;
+
+export const DW_OVAL_PDF = {
+  href: `${base}docs/Spiral-Systems-Double-Wall-Oval-Duct.pdf`,
+  fileName: "Spiral-Systems-Double-Wall-Oval-Duct.pdf",
+  sizeLabel: "4.1 MB",
+};
+
 export const DW_ROUND_SHEETS = [
   {
     n: 1,
@@ -609,7 +642,7 @@ export type SheetDoc = {
   sheets: readonly { n: number; title: string; src: string; w: number; h: number; alt: string }[];
   pdf: { href: string; fileName: string; sizeLabel: string };
   /** Which 3D model "View 3D Model" opens ("fittings": the list of fitting models); null = not built yet ("Coming soon"). */
-  model: "round" | "oval" | "fittings" | "dw-round" | null;
+  model: "round" | "oval" | "fittings" | "dw-round" | "dw-oval" | null;
 };
 
 export const SW_ROUND_DOC: SheetDoc = {
@@ -650,6 +683,14 @@ export const DW_ROUND_DOC: SheetDoc = {
   sheets: DW_ROUND_SHEETS,
   pdf: DW_ROUND_PDF,
   model: "dw-round",
+};
+
+export const DW_OVAL_DOC: SheetDoc = {
+  title: "DOUBLE WALL OVAL",
+  subtitle: `Spiral pipe · ${sheetCount(DW_OVAL_SHEETS.length)}`,
+  sheets: DW_OVAL_SHEETS,
+  pdf: DW_OVAL_PDF,
+  model: "dw-oval",
 };
 
 export const DWF_ROUND_DOC: SheetDoc = {
