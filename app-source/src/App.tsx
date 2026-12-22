@@ -10,8 +10,8 @@ import { SheetPage } from "@/components/sheet-page";
 import { HomePage } from "@/home/home-page";
 import { DoubleWallFittingsPage, DoubleWallOvalFittingsPage, FittingsPage, OvalFittingsPage } from "@/components/fittings-page";
 import { HOME_BUTTONS, SHAPES, type HomeButtonId, type Shape } from "@/lib/catalog";
-import { CATALOG_HASH, goBack, goHomepage, navigate, SWF_BT90_3D_HASH, SWF_CAP_3D_HASH, SWF_CTEE_3D_HASH, SWF_DS90_3D_HASH, SWF_E90_3D_HASH, SWF_LAT_3D_HASH, SWF_LTAP_3D_HASH, SWF_ME90_3D_HASH, SWF_RED_3D_HASH, SWF_MODELS_HASH, SWF_ROUND_HASH, SWF_TAP_3D_HASH, SWF_TEE_3D_HASH, SW_OVAL_3D_HASH, SW_OVAL_HASH, SW_ROUND_3D_HASH, SW_ROUND_HASH, SWF_WYE_3D_HASH, SWF_OS_3D_HASH, SWF_HANGER_3D_HASH, SWF_GRILLE_3D_HASH, SWF_OVAL_HASH, SWFO_MODELS_HASH, DW_ROUND_HASH, dwRoundHash, DWF_ROUND_HASH, DWF_ROUND_3D_HASH, DWF_OVAL_HASH, DWF_OVAL_3D_HASH, dwOredHash, dwOelbowHash, dwOmiterHash, dwOteeHash, dwOconHash, dwOllHash, dwOlatHash, dwOwyeHash, dwOosHash, dwOcapHash, dwRedHash, dwCapHash, dwWyeHash, dwOsHash, dwBullHash, dwElbowHash, dwMiterHash, dwConeHash, dwLatHash, dwLtapHash, dwLlHash, dwTapHash, dwTeeHash, ovalElbowHash, ovalCteeHash, ovalLatHash, ovalLlteeHash, ovalRedHash, ovalWyeHash, ovalCapHash, ovalOsHash, ovalMiterHash, ovalTeeHash, useHashRoute } from "@/lib/route";
-import { DW_ROUND_DOC, DWF_OVAL_DOC, DWF_ROUND_DOC, SW_OVAL_DOC, SW_ROUND_DOC, SWF_OVAL_DOC, SWF_ROUND_DOC } from "@/lib/sheets";
+import { CATALOG_HASH, goBack, goHomepage, navigate, dwOvalHash, SWF_BT90_3D_HASH, SWF_CAP_3D_HASH, SWF_CTEE_3D_HASH, SWF_DS90_3D_HASH, SWF_E90_3D_HASH, SWF_LAT_3D_HASH, SWF_LTAP_3D_HASH, SWF_ME90_3D_HASH, SWF_RED_3D_HASH, SWF_MODELS_HASH, SWF_ROUND_HASH, SWF_TAP_3D_HASH, SWF_TEE_3D_HASH, DW_OVAL_HASH, SW_OVAL_3D_HASH, SW_OVAL_HASH, SW_ROUND_3D_HASH, SW_ROUND_HASH, SWF_WYE_3D_HASH, SWF_OS_3D_HASH, SWF_HANGER_3D_HASH, SWF_GRILLE_3D_HASH, SWF_OVAL_HASH, SWFO_MODELS_HASH, DW_ROUND_HASH, dwRoundHash, DWF_ROUND_HASH, DWF_ROUND_3D_HASH, DWF_OVAL_HASH, DWF_OVAL_3D_HASH, dwOredHash, dwOelbowHash, dwOmiterHash, dwOteeHash, dwOconHash, dwOllHash, dwOlatHash, dwOwyeHash, dwOosHash, dwOcapHash, dwRedHash, dwCapHash, dwWyeHash, dwOsHash, dwBullHash, dwElbowHash, dwMiterHash, dwConeHash, dwLatHash, dwLtapHash, dwLlHash, dwTapHash, dwTeeHash, ovalElbowHash, ovalCteeHash, ovalLatHash, ovalLlteeHash, ovalRedHash, ovalWyeHash, ovalCapHash, ovalOsHash, ovalMiterHash, ovalTeeHash, useHashRoute } from "@/lib/route";
+import { DW_OVAL_DOC, DW_ROUND_DOC, DWF_OVAL_DOC, DWF_ROUND_DOC, SW_OVAL_DOC, SW_ROUND_DOC, SWF_OVAL_DOC, SWF_ROUND_DOC } from "@/lib/sheets";
 
 function SingleWallElbowIcon({ className }: { className?: string }) {
   return <DuctElbowIcon className={className} innerWall={false} />;
@@ -31,6 +31,7 @@ function pageFor(group: HomeButtonId, shape: Shape) {
   if (group === "single-fitting" && shape === "Round") return SWF_ROUND_HASH;
   if (group === "single-fitting" && shape === "Oval") return SWF_OVAL_HASH;
   if (group === "double-duct" && shape === "Round") return DW_ROUND_HASH;
+  if (group === "double-duct" && shape === "Oval") return DW_OVAL_HASH;
   if (group === "double-fitting" && shape === "Round") return DWF_ROUND_HASH;
   if (group === "double-fitting" && shape === "Oval") return DWF_OVAL_HASH;
   return null;
@@ -81,6 +82,21 @@ export default function App() {
         onBack={() => goBack(CATALOG_HASH)}
         onOpen3d={() => navigate(dwRoundHash())}
         onClose3d={() => goBack(DW_ROUND_HASH)}
+      />
+    );
+  }
+  if (route.page === "dw-oval") {
+    // Double Wall Duct · Oval: same sheet page as Double Wall Round; View 3D Model opens the double wall oval duct.
+    return (
+      <SheetPage
+        key="dw-oval"
+        doc={DW_OVAL_DOC}
+        model3d={route.model3d}
+        dw={{ type: route.dwType, ins: route.dwIns, conn: route.dwConn }}
+        dwoPipe={route.dwPipe}
+        onBack={() => goBack(CATALOG_HASH)}
+        onOpen3d={() => navigate(dwOvalHash())}
+        onClose3d={() => goBack(DW_OVAL_HASH)}
       />
     );
   }

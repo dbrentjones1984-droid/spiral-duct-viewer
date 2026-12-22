@@ -2,12 +2,13 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "re
 import { Box, ChevronLeft, Download, Maximize, Minus, Plus } from "lucide-react";
 import { HEADER_SLOT, HomeButton } from "@/components/home-button";
 import type { SheetDoc } from "@/lib/sheets";
-import type { DwConn, DwIns, DwType } from "@/lib/route";
+import type { DwConn, DwIns, DwOvalPipe, DwType } from "@/lib/route";
 
 // three.js is only downloaded when the model is opened (it is still precached for offline use).
 const SpiralPipe3D = lazy(() => import("@/components/spiral-pipe-3d"));
 const OvalPipe3D = lazy(() => import("@/components/oval-pipe-3d"));
 const DoubleWallPipe3D = lazy(() => import("@/components/double-wall-pipe-3d"));
+const DoubleWallOvalPipe3D = lazy(() => import("@/components/double-wall-oval-pipe-3d"));
 
 /** Zoom steps. "Fit" (the default) shows each whole letter page in the space under the sticky bar, one per screen;
  * "Width" fills the screen width; the % steps are relative to Width. */
@@ -34,6 +35,7 @@ export function SheetPage({
   doc,
   model3d,
   dw,
+  dwoPipe,
   onBack,
   onOpen3d,
   onClose3d,
@@ -42,6 +44,8 @@ export function SheetPage({
   model3d: boolean;
   /** Double wall pipe model: type, insulation and connection it opens on (from the deep link). */
   dw?: { type: DwType; ins: DwIns; conn: DwConn };
+  /** Double wall oval duct model: spiral or long-seam pipe it opens on. */
+  dwoPipe?: DwOvalPipe;
   onBack: () => void;
   onOpen3d: () => void;
   onClose3d: () => void;
@@ -300,6 +304,8 @@ export function SheetPage({
             <OvalPipe3D onClose={onClose3d} />
           ) : doc.model === "dw-round" ? (
             <DoubleWallPipe3D onClose={onClose3d} initialType={dw?.type ?? "ss"} initialIns={dw?.ins ?? 1} initialConn={dw?.conn ?? "coupling"} />
+          ) : doc.model === "dw-oval" ? (
+            <DoubleWallOvalPipe3D onClose={onClose3d} initialType={dw?.type ?? "ss"} initialIns={dw?.ins ?? 1} initialConn={dw?.conn ?? "coupling"} initialPipe={dwoPipe ?? "spiral"} />
           ) : (
             <SpiralPipe3D onClose={onClose3d} />
           )}
