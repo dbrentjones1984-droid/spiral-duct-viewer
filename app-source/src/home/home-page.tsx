@@ -559,10 +559,34 @@ function SubmittalsPage() {
   );
 }
 
-type QuoteStatus = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; text: string } | { kind: "not-connected" } | { kind: "invalid"; text: string };
+type QuoteStatus = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; text: string } | { kind: "invalid"; text: string };
+
+/** Attachments on the quote form: PDF or JPEG only. */
+const ATTACH_EXT = /\.(pdf|jpe?g)$/i;
+const ATTACH_MAX_BYTES = 20 * 1024 * 1024; // total size of all attachments
 
 function ContactPage() {
   const [status, setStatus] = useState<QuoteStatus>({ kind: "idle" });
+  const [files, setFiles] = useState<File[]>([]);
+
+  function onFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.currentTarget.files ?? []);
+    const bad = picked.filter((f) => !ATTACH_EXT.test(f.name));
+    if (bad.length) {
+      e.currentTarget.value = "";
+      setFiles([]);
+      setStatus({ kind: "invalid", text: "Please attach PDF or JPEG files only." });
+      return;
+    }
+    if (picked.reduce((n, f) => n + f.size, 0) > ATTACH_MAX_BYTES) {
+      e.currentTarget.value = "";
+      setFiles([]);
+      setStatus({ kind: "invalid", text: "Attachments are too large (20 MB total max). Please call " + PHONE + " to send large files." });
+      return;
+    }
+    setFiles(picked);
+    if (status.kind === "invalid") setStatus({ kind: "idle" });
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -602,9 +626,9 @@ function ContactPage() {
       include_submittals: fd.get("include_submittals") ? "yes" : "no",
     };
 
-    // Not connected yet (tech guy has not filled in the settings): show the call-us notice.
+    // Not connected yet (tech guy has not filled in the settings): stay quiet, show nothing (per Brent).
     if (!QUOTE_FORM_ENDPOINT && !WEB3FORMS_ACCESS_KEY) {
-      setStatus({ kind: "not-connected" });
+      setStatus({ kind: "idle" });
       return;
     }
 
@@ -612,11 +636,12 @@ function ContactPage() {
     try {
       let ok = false;
       if (QUOTE_FORM_ENDPOINT) {
-        const res = await fetch(QUOTE_FORM_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(data),
-        });
+        // multipart/form-data so the attachments (PDF / JPEG) upload with the fields.
+        const body = new FormData();
+        for (const [k, v] of Object.entries(data)) body.append(k, v);
+        for (const f of files) body.append("attachment[]", f, f.name);
+        if (get("botcheck")) body.append("botcheck", "1");
+        const res = await fetch(QUOTE_FORM_ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body });
         ok = res.ok;
       } else {
         const res = await fetch("https://api.web3forms.com/submit", {
@@ -630,6 +655,7 @@ function ContactPage() {
       if (ok) {
         setStatus({ kind: "sent" });
         form.reset();
+        setFiles([]);
       } else {
         setStatus({ kind: "error", text: "Sorry, your request could not be sent." });
       }
@@ -647,7 +673,7 @@ function ContactPage() {
         <div className="wrap contact-grid">
           <div className="quote-wrap">
             <div className="quote-bg"></div>
-            {/* Sending is set up in ./quote-form-config.ts (see app-source/TECH-HANDOFF.md). Until then the form shows a call-us notice. */}
+            {/* Sending is set up in ./quote-form-config.ts (see app-source/TECH-HANDOFF.md). Until then SEND REQUEST does nothing visible. */}
             <form className="quote" onSubmit={onSubmit} noValidate>
               <h3>REQUEST A QUOTE</h3>
               {/* Honeypot: hidden from people, filled in by spam bots. */}
@@ -669,6 +695,13 @@ function ContactPage() {
                 ))}
               </select>
               <textarea name="details" placeholder="Sizes, quantities, gauge, notes" aria-label="Sizes, quantities, gauge, notes"></textarea>
+              <div className="quote-attach">
+                <label className="quote-file">
+                  <span className="quote-file-btn">CHOOSE FILES</span>
+                  <span className="quote-file-text">{files.length ? files.map((f) => f.name).join(", ") : "Attach drawings or list (PDF or JPEG)"}</span>
+                  <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" multiple onChange={onFiles} aria-label="Attach drawings or list (PDF or JPEG)" />
+                </label>
+              </div>
               <label className="chk">
                 <input type="checkbox" name="include_submittals" value="yes" /> Include submittal sheets
               </label>
@@ -677,11 +710,6 @@ function ContactPage() {
               </button>
               {status.kind !== "idle" && status.kind !== "sending" && (
                 <p className={"quote-status" + (status.kind === "sent" ? " ok" : "")} role="status" aria-live="polite">
-                  {status.kind === "not-connected" && (
-                    <>
-                      Online quote requests aren’t connected yet — please call <a href={TEL}>{PHONE}</a> for pricing or submittals.
-                    </>
-                  )}
                   {status.kind === "sent" && <>Thank you — your request was sent. We’ll get back to you soon.</>}
                   {status.kind === "invalid" && <>{status.text}</>}
                   {status.kind === "error" && (

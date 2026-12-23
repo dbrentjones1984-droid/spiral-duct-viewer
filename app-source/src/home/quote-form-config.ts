@@ -16,15 +16,19 @@
  *  1) QUOTE_FORM_ENDPOINT: URL of a form handler that accepts a POST and emails
  *     the request to quote@spiralsystems.net. Examples: a PHP script on the
  *     GoDaddy hosting, Formspree, or your own server. The form sends the fields
- *     as JSON (see TECH-HANDOFF.md). The handler must allow requests from this
+ *     plus any attachments (PDF / JPEG) as multipart/form-data (see
+ *     TECH-HANDOFF.md). The handler must allow requests from this
  *     site (CORS) if it is on another domain.
  *
  *  2) WEB3FORMS_ACCESS_KEY: access key from https://web3forms.com, created with
  *     quote@spiralsystems.net as the receiving email. The key is not secret in
  *     the same way a password is, but the email address itself stays hidden.
+ *     Note: the Web3Forms free tier does not include file uploads, so
+ *     attachments are only sent through QUOTE_FORM_ENDPOINT. To accept
+ *     attachments, use a server / GoDaddy PHP handler on QUOTE_FORM_ENDPOINT.
  *
  *  If both are empty (as delivered), the form is not connected yet: clicking
- *  SEND REQUEST shows a polite notice asking the visitor to call 1-662-429-0373.
+ *  SEND REQUEST does nothing visible (no message), per Brent.
  *  If both are filled in, QUOTE_FORM_ENDPOINT is used.
  */
 
