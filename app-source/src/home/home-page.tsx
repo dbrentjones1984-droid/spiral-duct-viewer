@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { QUOTE_FORM_ENDPOINT, QUOTE_FORM_SUBJECT, WEB3FORMS_ACCESS_KEY } from "./quote-form-config";
 import "./home.css";
 import {
   CATALOG_HASH,
@@ -558,7 +559,113 @@ function SubmittalsPage() {
   );
 }
 
+type QuoteStatus = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; text: string } | { kind: "invalid"; text: string };
+
+/** Attachments on the quote form: PDF or JPEG only. */
+const ATTACH_EXT = /\.(pdf|jpe?g)$/i;
+const ATTACH_MAX_BYTES = 20 * 1024 * 1024; // total size of all attachments
+
 function ContactPage() {
+  const [status, setStatus] = useState<QuoteStatus>({ kind: "idle" });
+  const [files, setFiles] = useState<File[]>([]);
+
+  function onFiles(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.currentTarget.files ?? []);
+    const bad = picked.filter((f) => !ATTACH_EXT.test(f.name));
+    if (bad.length) {
+      e.currentTarget.value = "";
+      setFiles([]);
+      setStatus({ kind: "invalid", text: "Please attach PDF or JPEG files only." });
+      return;
+    }
+    if (picked.reduce((n, f) => n + f.size, 0) > ATTACH_MAX_BYTES) {
+      e.currentTarget.value = "";
+      setFiles([]);
+      setStatus({ kind: "invalid", text: "Attachments are too large (20 MB total max). Please call " + PHONE + " to send large files." });
+      return;
+    }
+    setFiles(picked);
+    if (status.kind === "invalid") setStatus({ kind: "idle" });
+  }
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const get = (k: string) => String(fd.get(k) ?? "").trim();
+
+    // Spam protection: bots fill the hidden "botcheck" field; quietly ignore those submissions.
+    if (get("botcheck")) return;
+
+    // Name is required, plus at least one way to reach the visitor (phone or email).
+    if (!get("name")) {
+      setStatus({ kind: "invalid", text: "Please enter your name." });
+      (form.elements.namedItem("name") as HTMLInputElement | null)?.focus();
+      return;
+    }
+    if (!get("phone") && !get("email")) {
+      setStatus({ kind: "invalid", text: "Please enter a phone number or email so we can get back to you." });
+      (form.elements.namedItem("phone") as HTMLInputElement | null)?.focus();
+      return;
+    }
+    const emailEl = form.elements.namedItem("email") as HTMLInputElement | null;
+    if (get("email") && emailEl && !emailEl.checkValidity()) {
+      setStatus({ kind: "invalid", text: "Please check the email address." });
+      emailEl.focus();
+      return;
+    }
+
+    const data = {
+      name: get("name"),
+      company: get("company"),
+      phone: get("phone"),
+      email: get("email"),
+      job_location: get("job_location"),
+      product_type: get("product_type"),
+      details: get("details"),
+      include_submittals: fd.get("include_submittals") ? "yes" : "no",
+    };
+
+    // Not connected yet (tech guy has not filled in the settings): stay quiet, show nothing (per Brent).
+    if (!QUOTE_FORM_ENDPOINT && !WEB3FORMS_ACCESS_KEY) {
+      setStatus({ kind: "idle" });
+      return;
+    }
+
+    setStatus({ kind: "sending" });
+    try {
+      let ok = false;
+      if (QUOTE_FORM_ENDPOINT) {
+        // multipart/form-data so the attachments (PDF / JPEG) upload with the fields.
+        const body = new FormData();
+        for (const [k, v] of Object.entries(data)) body.append(k, v);
+        for (const f of files) body.append("attachment[]", f, f.name);
+        if (get("botcheck")) body.append("botcheck", "1");
+        const res = await fetch(QUOTE_FORM_ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body });
+        ok = res.ok;
+      } else {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ access_key: WEB3FORMS_ACCESS_KEY, subject: QUOTE_FORM_SUBJECT, from_name: "Spiral Systems Website", ...data }),
+        });
+        const json = (await res.json().catch(() => null)) as { success?: boolean } | null;
+        ok = res.ok && json?.success !== false;
+      }
+      if (ok) {
+        setStatus({ kind: "sent" });
+        form.reset();
+        setFiles([]);
+      } else {
+        setStatus({ kind: "error", text: "Sorry, your request could not be sent." });
+      }
+    } catch {
+      setStatus({ kind: "error", text: "Sorry, your request could not be sent." });
+    }
+  }
+
+  const sending = status.kind === "sending";
+
   return (
     <>
       <PageHead title="Contact" intro="Get pricing, submittals or help with a job." />
@@ -566,28 +673,52 @@ function ContactPage() {
         <div className="wrap contact-grid">
           <div className="quote-wrap">
             <div className="quote-bg"></div>
-            {/* Mockup only: the form does not send anything yet. */}
-            <form className="quote" onSubmit={(e) => e.preventDefault()}>
+            {/* Sending is set up in ./quote-form-config.ts (see app-source/TECH-HANDOFF.md). Until then SEND REQUEST does nothing visible. */}
+            <form className="quote" onSubmit={onSubmit} noValidate>
               <h3>REQUEST A QUOTE</h3>
+              {/* Honeypot: hidden from people, filled in by spam bots. */}
+              <input type="checkbox" name="botcheck" className="quote-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               <div className="row2">
-                <input placeholder="Name" aria-label="Name" />
-                <input placeholder="Company" aria-label="Company" />
+                <input name="name" placeholder="Name" aria-label="Name" autoComplete="name" required />
+                <input name="company" placeholder="Company" aria-label="Company" autoComplete="organization" />
               </div>
               <div className="row2">
-                <input placeholder="Phone" aria-label="Phone" />
-                <input placeholder="Email" aria-label="Email" />
+                <input type="tel" name="phone" placeholder="Phone" aria-label="Phone" autoComplete="tel" />
+                <input type="email" name="email" placeholder="Email" aria-label="Email" autoComplete="email" />
               </div>
-              <input placeholder="Job name / location" aria-label="Job name / location" />
-              <select defaultValue="Product type" aria-label="Product type">
+              <input name="job_location" placeholder="Job name / location" aria-label="Job name / location" />
+              <select name="product_type" defaultValue="" aria-label="Product type">
                 {["Product type", "Single wall round", "Single wall oval", "Double wall round", "Double wall oval", "Fittings", "Manifolding", "Accessories", "Custom fabrication"].map((o) => (
-                  <option key={o}>{o}</option>
+                  <option key={o} value={o === "Product type" ? "" : o}>
+                    {o}
+                  </option>
                 ))}
               </select>
-              <textarea placeholder="Sizes, quantities, gauge, notes" aria-label="Sizes, quantities, gauge, notes"></textarea>
+              <textarea name="details" placeholder="Sizes, quantities, gauge, notes" aria-label="Sizes, quantities, gauge, notes"></textarea>
+              <div className="quote-attach">
+                <label className="quote-file">
+                  <span className="quote-file-btn">CHOOSE FILES</span>
+                  <span className="quote-file-text">{files.length ? files.map((f) => f.name).join(", ") : "Attach drawings or list (PDF or JPEG)"}</span>
+                  <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg" multiple onChange={onFiles} aria-label="Attach drawings or list (PDF or JPEG)" />
+                </label>
+              </div>
               <label className="chk">
-                <input type="checkbox" /> Include submittal sheets
+                <input type="checkbox" name="include_submittals" value="yes" /> Include submittal sheets
               </label>
-              <button type="submit">SEND REQUEST</button>
+              <button type="submit" disabled={sending}>
+                {sending ? "SENDING…" : "SEND REQUEST"}
+              </button>
+              {status.kind !== "idle" && status.kind !== "sending" && (
+                <p className={"quote-status" + (status.kind === "sent" ? " ok" : "")} role="status" aria-live="polite">
+                  {status.kind === "sent" && <>Thank you — your request was sent. We’ll get back to you soon.</>}
+                  {status.kind === "invalid" && <>{status.text}</>}
+                  {status.kind === "error" && (
+                    <>
+                      {status.text} Please call <a href={TEL}>{PHONE}</a>.
+                    </>
+                  )}
+                </p>
+              )}
             </form>
           </div>
           <div className="contact-copy">
