@@ -431,11 +431,11 @@ function AboutPage() {
               <em>Established 1995</em>
             </p>
             <p>
-              Founded in 1995, <strong>Spiral Systems Incorporated</strong> has built its reputation on quality craftsmanship, dependable service, and a
+              Founded in 1995, Spiral Systems Incorporated has built its reputation on quality craftsmanship, dependable service, and a
               commitment to meeting the needs of our customers.
             </p>
             <p>
-              We specialize in the fabrication of <strong>spiral ductwork, fittings, and custom sheet metal products</strong> for commercial and industrial
+              We specialize in the fabrication of spiral ductwork, fittings, and custom sheet metal products for commercial and industrial
               applications. Our products include single-wall and double-wall spiral duct, round and oval ductwork, elbows, reducers, tees, transitions, and a
               wide variety of custom fittings.
             </p>
@@ -448,7 +448,7 @@ function AboutPage() {
               workmanship, and exceptional customer service.
             </p>
             <p className="about-pride">
-              <strong>At Spiral Systems Incorporated, we take pride in the products we manufacture and the relationships we build with our customers.</strong>
+              At Spiral Systems Incorporated, we take pride in the products we manufacture and the relationships we build with our customers.
             </p>
             <p className="about-tagline">
               <em>Quality Fabrication. Dependable Service. Since 1995.</em>
