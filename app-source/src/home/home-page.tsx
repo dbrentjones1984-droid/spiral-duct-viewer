@@ -60,13 +60,14 @@ const NAV: { page: SitePage; to: string; label: string }[] = [
 ];
 
 /** Products grid: the six product lines, each linked to its catalog page. */
-const CARDS: { to: string; img: string; title: string; text: string; more: string }[] = [
-  { to: SW_ROUND_HASH, img: "r_sw_round.webp", title: "Single Wall Round", text: "Galvanized spiral pipe with stock gauges by diameter.", more: "VIEW IN CATALOG →" },
-  { to: SW_OVAL_HASH, img: "r_sw_oval.webp", title: "Single Wall Oval", text: "Flat oval spiral duct with nominal sizes and gauge chart.", more: "VIEW IN CATALOG →" },
-  { to: DW_ROUND_HASH, img: "r_dw_round.webp", title: "Double Wall Round", text: "Insulated inner and outer wall pipe, solid or perforated liner.", more: "VIEW IN CATALOG →" },
-  { to: DWF_OVAL_HASH, img: "r_oval_elbow.webp", title: "Double Wall Oval", text: "Double wall oval fittings: elbows, tees, laterals, wyes, reducers and more.", more: "VIEW IN CATALOG →" },
-  { to: SWF_ROUND_HASH, img: "r_sw_tee.webp", title: "Fittings", text: "Elbows, tees, laterals, wyes, reducers, taps, caps and more, round and oval.", more: "VIEW IN CATALOG →" },
-  { to: SWF_HANGER_3D_HASH, img: "r_hanger.webp", title: "Accessories", text: "Hangers and other accessories for a complete install.", more: "VIEW IN CATALOG →" },
+const CARDS: { to: string; img: string; title: string; text: string; alt: string; more: string }[] = [
+  // Brent's 3x2 order: top row round duct and round fittings, bottom row oval duct and oval fittings.
+  { to: SW_ROUND_HASH, img: "single-wall-round-duct.webp", title: "Single Wall Round Duct", text: "Galvanized single wall spiral pipe, round.", alt: "Stacked galvanized single wall round spiral duct", more: "VIEW IN CATALOG →" },
+  { to: DW_ROUND_HASH, img: "double-wall-round-duct.webp", title: "Double Wall Round Duct", text: "Insulated double wall spiral pipe, round, with solid or perforated liner.", alt: "Stacked double wall round spiral duct with insulation between the inner and outer walls", more: "VIEW IN CATALOG →" },
+  { to: SWF_ROUND_HASH, img: "round-fittings.webp", title: "Round Fittings", text: "Single wall and double wall round elbows, tees, laterals, wyes, reducers and more.", alt: "Galvanized round gored elbow", more: "VIEW IN CATALOG →" },
+  { to: SW_OVAL_HASH, img: "single-wall-oval-duct.webp", title: "Single Wall Oval Duct", text: "Galvanized single wall flat oval spiral duct.", alt: "Stacked galvanized single wall flat oval spiral duct", more: "VIEW IN CATALOG →" },
+  { to: DW_OVAL_HASH, img: "double-wall-oval-duct.webp", title: "Double Wall Oval Duct", text: "Insulated double wall flat oval spiral duct.", alt: "Stacked double wall flat oval spiral duct with insulation between the inner and outer walls", more: "VIEW IN CATALOG →" },
+  { to: SWF_OVAL_HASH, img: "oval-fittings.webp", title: "Oval Fittings", text: "Single wall and double wall oval elbows, tees, laterals, wyes, reducers and more.", alt: "Galvanized flat oval gored elbow", more: "VIEW IN CATALOG →" },
 ];
 
 function ProductCards({ cards }: { cards: typeof CARDS }) {
@@ -75,7 +76,7 @@ function ProductCards({ cards }: { cards: typeof CARDS }) {
       {cards.map((c) => (
         <AppLink key={c.title} to={c.to} className="card">
           <div className="card-img">
-            <img src={`${BASE}home/img/${c.img}`} alt="" />
+            <img src={`${BASE}home/img/${c.img}`} alt={c.alt} width={1024} height={1024} loading="lazy" />
           </div>
           <h3>{c.title}</h3>
           <p>{c.text}</p>

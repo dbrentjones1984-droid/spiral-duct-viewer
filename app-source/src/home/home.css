@@ -313,3 +313,8 @@
 .hp .about-media{padding:6px 0 0 40px}
 @media (max-width:900px){.hp .about-media{padding:8px 0 0 0}.hp .about-copy .btn{margin-bottom:8px}}
 @media (max-width:560px){.hp .about-copy p{font-size:16px}.hp .about-copy .about-est,.hp .about-copy .about-tagline{font-size:17px}}
+
+/* Products grid: square studio photos (1024x1024), shown whole */
+.hp .card-img{aspect-ratio:1/1;background:#4a4a4a}
+.hp .card-img img{object-fit:contain}
+@media (max-width:560px){.hp .card-img{aspect-ratio:auto}}
