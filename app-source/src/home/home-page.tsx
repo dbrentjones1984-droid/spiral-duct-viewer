@@ -424,16 +424,38 @@ function AboutPage() {
       <PageHead title="About Us" intro="Spiral Systems Incorporated · Nesbit, Mississippi and Old Hickory, Tennessee." />
       <section className="about">
         <div className="wrap about-grid">
-          <div>
+          <div className="about-copy">
             <p className="eyebrow">ABOUT US</p>
             <h2 className="h2">Spiral Systems Incorporated</h2>
-            <p>
-              Spiral Systems manufactures spiral ductwork for commercial, industrial and custom applications: single wall and double wall round and oval pipe, a
-              full line of fittings, manifolding, accessories and custom fabrication.
+            <p className="about-est">
+              <em>Established 1995</em>
             </p>
-            <p>We serve customers from two locations: our main office in Nesbit, Mississippi, and our Nashville-area shop in Old Hickory, Tennessee.</p>
-            <p className="ph">[About story placeholder: company history, years in business, shop capabilities and equipment. Brent to supply.]</p>
-            <AppLink to={SITE_CONTACT_HASH} className="btn btn-primary">Contact Us</AppLink>
+            <p>
+              Founded in 1995, <strong>Spiral Systems Incorporated</strong> has built its reputation on quality craftsmanship, dependable service, and a
+              commitment to meeting the needs of our customers.
+            </p>
+            <p>
+              We specialize in the fabrication of <strong>spiral ductwork, fittings, and custom sheet metal products</strong> for commercial and industrial
+              applications. Our products include single-wall and double-wall spiral duct, round and oval ductwork, elbows, reducers, tees, transitions, and a
+              wide variety of custom fittings.
+            </p>
+            <p>
+              With decades of fabrication experience, we understand that every project has unique requirements. Our goal is to provide accurately fabricated
+              products that meet customer specifications while maintaining the quality and consistency our customers depend on.
+            </p>
+            <p>
+              From standard ductwork to specialized custom fabrication, Spiral Systems Incorporated is committed to providing reliable products, quality
+              workmanship, and exceptional customer service.
+            </p>
+            <p className="about-pride">
+              <strong>At Spiral Systems Incorporated, we take pride in the products we manufacture and the relationships we build with our customers.</strong>
+            </p>
+            <p className="about-tagline">
+              <em>Quality Fabrication. Dependable Service. Since 1995.</em>
+            </p>
+            <AppLink to={SITE_CONTACT_HASH} className="btn btn-primary">
+              Contact Us
+            </AppLink>
           </div>
           <div className="about-media">
             <div className="am-big am-photo">
