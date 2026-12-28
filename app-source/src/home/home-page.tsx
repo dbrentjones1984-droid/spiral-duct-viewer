@@ -565,16 +565,6 @@ function SubmittalsPage() {
               </div>
             ))}
           </div>
-
-          <h2 className="h2 center-t mt">Project Gallery</h2>
-          <div className="u-line"></div>
-          <div className="gallery">
-            {[0, 1, 2, 3].map((i) => (
-              <div className="g-ph" key={i}>
-                [Project photo placeholder]
-              </div>
-            ))}
-          </div>
         </div>
       </section>
       <ContactCta />

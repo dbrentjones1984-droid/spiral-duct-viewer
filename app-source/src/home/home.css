@@ -140,8 +140,6 @@
 .hp .sub-ic{width:56px;height:68px;flex:none;border-radius:4px;background:var(--grad);color:#fff;display:grid;place-items:center;font:700 16px "Barlow C",sans-serif}
 .hp .btn.sm{padding:10px 14px;font-size:12px;color:#6b5800;border-color:#d4b200;background:#fff8d6;border-style:dashed}
 .hp .mt{margin-top:70px}
-.hp .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.hp .g-ph{aspect-ratio:4/3;border-radius:6px;display:grid;place-items:center;text-align:center;padding:10px;font-size:14px;color:#6b5800;background:#fff8d6;border:1px dashed #d4b200}
 .hp .features{background:linear-gradient(180deg,#021f52,#033a8e);color:#fff;padding:72px 0;position:relative}
 .hp .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;text-align:center}
 .hp .feat svg{width:60px;height:60px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
@@ -184,7 +182,6 @@
 .hp .sec-intro{text-align:left}
 .hp .cards,.hp .rev-grid{grid-template-columns:1fr 1fr;gap:16px}
 .hp .facts-grid{grid-template-columns:1fr 1fr;gap:28px 16px}
-.hp .gallery{grid-template-columns:1fr 1fr}
 .hp .feat-grid{grid-template-columns:1fr;gap:36px}
 .hp .foot-grid{grid-template-columns:1fr 1fr}
 .hp .about,.hp .products,.hp .contact{padding:64px 0}
