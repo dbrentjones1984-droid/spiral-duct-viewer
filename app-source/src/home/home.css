@@ -311,10 +311,8 @@
 .hp .about-copy .h2{margin-bottom:10px}
 .hp .about-copy p{line-height:1.65}
 .hp .about-copy .about-est{margin:-2px 0 18px;color:var(--blue);font-size:18px}
-.hp .about-copy strong{color:var(--ink);font-weight:700}
-.hp .about-copy .about-pride{margin-top:26px;font-size:18px}
-.hp .about-copy .about-pride strong{color:var(--navy)}
+.hp .about-copy .about-pride{margin-top:26px}
 .hp .about-copy .about-tagline{margin:14px 0 28px;color:var(--blue);font-size:18px}
 .hp .about-media{padding:6px 0 0 40px}
 @media (max-width:900px){.hp .about-media{padding:8px 0 0 0}.hp .about-copy .btn{margin-bottom:8px}}
-@media (max-width:560px){.hp .about-copy p{font-size:16px}.hp .about-copy .about-est,.hp .about-copy .about-pride,.hp .about-copy .about-tagline{font-size:17px}}
+@media (max-width:560px){.hp .about-copy p{font-size:16px}.hp .about-copy .about-est,.hp .about-copy .about-tagline{font-size:17px}}
