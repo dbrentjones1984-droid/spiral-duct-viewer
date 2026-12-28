@@ -436,11 +436,13 @@ function AboutPage() {
             <AppLink to={SITE_CONTACT_HASH} className="btn btn-primary">Contact Us</AppLink>
           </div>
           <div className="about-media">
-            <div className="am-big">
-              <img src={`${BASE}home/img/r_oval_elbow.webp`} alt="Oval gored elbow (3D model from the catalog)" />
-            </div>
-            <div className="am-small">
-              <img src={`${BASE}splash-mark.webp`} alt="Spiral Systems logo" />
+            <div className="am-big am-photo">
+              <img
+                src={`${BASE}about-photo.webp`}
+                width={1672}
+                height={941}
+                alt="Brushed stainless Spiral Systems Incorporated tumbler on a wood desk beside a manila folder with a flange drawing, an architectural scale ruler and a pen"
+              />
             </div>
           </div>
         </div>
