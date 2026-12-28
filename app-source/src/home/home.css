@@ -302,3 +302,6 @@
 .hp .quote-mail .quote-mail-note{margin:18px 0 0;color:#c9d8f2;font-size:14px}
 .hp .quote-mail .quote-mail-note a{color:#fff;font-weight:700;text-decoration:underline}
 @media (max-width:560px){.hp .quote.quote-mail{padding:30px 22px 28px}.hp .quote-mail h3{font-size:30px}.hp .quote-mail-btn{align-self:stretch;justify-content:center;padding:16px 18px}}
+
+/* About page photo (studio shot, 1672x941): shown whole at its own aspect ratio, no crop */
+.hp .am-big.am-photo img{width:100%;height:auto;aspect-ratio:1672/941;object-fit:contain}
